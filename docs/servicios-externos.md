@@ -69,3 +69,19 @@ Supabase trae Twilio, Twilio Verify, MessageBird, Textlocal y Vonage; cualquier 
 - **Datos que te pedirán (prepáralos):** RUC y razón social (las fuentes no coinciden en si es obligatorio: confírmalo con Culqi), DNI del representante, cuenta bancaria a nombre del titular, correo y celular del negocio, y la web con términos y privacidad publicados (F8 los deja en la landing). Pregunta además la comisión por cobro con Yape, que no está publicada.
 - **Plin:** no encontré una API pública oficial para comercios. Pregúntale a Culqi o Izipay si lo cobran por QR. Hasta entonces sigue el flujo manual.
 - **Antes de cobrar dentro de la app:** sigue vigente la regla 3 (sin compras dentro de la app). Pagar la comisión con Culqi es pago de un servicio físico, pero hay que confirmarlo con un abogado y con las políticas de Google Play (decisión del 18/11 sobre saldo prepago, pendiente).
+
+## 5. Sentry (errores de la app): gratis en el plan Developer
+
+**Estado del código: listo, solo falta tu DSN.** `apps/mobile/src/lib/monitoring.ts` ya envuelve la app y manda errores a Sentry (sin IP, sin datos del cuerpo de la solicitud) si existe `EXPO_PUBLIC_SENTRY_DSN`; sin esa variable no se envía nada (como ahora). Confirmamos que es la herramienta elegida en el stack y descartamos agregar **Expo Observe** (duplicaría lo mismo).
+
+- **Plan Developer: gratis para siempre**, 1 usuario, 5 000 errores al mes ([sentry.io/pricing](https://sentry.io/pricing/)). Alcanza de sobra para el piloto (un desarrollador, pocos cientos de usuarios).
+- Si más adelante hace falta más de un usuario o más volumen, el plan **Team** cuesta desde USD 26–29/mes ([sentry.io/pricing](https://sentry.io/pricing/)); **punto de parada** si alguna vez toca pasar a un plan pagado.
+
+**Pasos para ti (unos 10 minutos, sin tarjeta para el plan gratis):**
+1. [sentry.io/signup](https://sentry.io/signup/) → crea la organización (por ejemplo `cerquita`) → plan **Developer** (gratis).
+2. **Create project** → plataforma **React Native** → nombre `cerquita-mobile`.
+3. Copia el **DSN** que te muestra (empieza con `https://...@o...ingest.sentry.io/...`).
+4. (Opcional, para ver el código exacto de la falla y no solo líneas minificadas) **Settings → Auth Tokens** → crea uno con permiso `project:releases` → también me pasas ese token, el **org slug** y el **project slug**.
+5. Pásame el DSN (no es secreto, pero mejor por un canal privado). Yo lo subo a [expo.dev → Environment variables](https://expo.dev/accounts/holdingidn/projects/cerquita/environment-variables) como `EXPO_PUBLIC_SENTRY_DSN` (Plain text, production) y, si me diste el token, también `SENTRY_ORG`, `SENTRY_PROJECT` y `SENTRY_AUTH_TOKEN` (Secret) para subir los source maps. Luego compilo un APK nuevo.
+
+**Cómo lo probamos:** provoco un error de prueba en un build con el DSN activo y confirmo que aparece en el dashboard de Sentry en menos de un minuto, sin datos personales.

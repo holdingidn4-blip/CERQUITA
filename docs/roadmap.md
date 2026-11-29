@@ -49,7 +49,7 @@ Marcas: `[ ]` pendiente · `[x]` hecho · **(D)** depende del dueño (cuentas, p
 
 ## P1 · Primeras semanas del piloto
 - [ ] Captcha (Turnstile u hCaptcha) y límites de envío de SMS.
-- [ ] Sentry en la app (DSN) para ver fallas en los teléfonos.
+- [ ] **(D)** Sentry en la app: crea la cuenta y pásame el DSN (`docs/servicios-externos.md`, sección 5; gratis en el plan Developer).
 - [x] Limpieza de Storage con Edge Function y pg_cron (sin llave en GitHub); en modo prueba hasta activar `storage_cleanup_enabled`.
 - [x] Vigilar la cola de notificaciones y las tareas programadas (cron): Panel → Sistema, con avisos en el menú.
 - [x] Plazos de respuesta visibles para constancias y tickets de ayuda, con vencidos en el panel.
