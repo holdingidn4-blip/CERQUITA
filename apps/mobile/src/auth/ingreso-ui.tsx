@@ -53,8 +53,8 @@ export function GradientBackground() {
 const DOTS = [
   { x: 0.18, y: 0.3, trade: 'Gasfitero' },
   { x: 0.74, y: 0.22, trade: 'Electricista' },
-  { x: 0.62, y: 0.72, trade: 'Carpintero' },
-  { x: 0.28, y: 0.74, trade: 'Pintor' },
+  { x: 0.66, y: 0.64, trade: 'Carpintero' },
+  { x: 0.3, y: 0.66, trade: 'Pintor' },
   { x: 0.86, y: 0.5, trade: 'Limpieza' },
   { x: 0.1, y: 0.55, trade: 'Albañil' },
 ];
@@ -108,23 +108,34 @@ export function ProsRadar() {
           if (!dot) return null;
           const a = anims[i] as Animated.Value;
           return (
-            <Animated.View
+            <View
               key={i}
               style={[
                 styles.dot,
-                {
-                  left: dot.x * size.w - 6,
-                  top: dot.y * size.h - 6,
-                  opacity: a,
-                  transform: [
-                    { scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },
-                  ],
-                },
+                // En la mitad derecha el texto va a la izquierda del punto para no salirse del cuadro.
+                dot.x > 0.55
+                  ? {
+                      right: (1 - dot.x) * size.w - 6,
+                      top: dot.y * size.h - 6,
+                      flexDirection: 'row-reverse',
+                    }
+                  : { left: dot.x * size.w - 6, top: dot.y * size.h - 6 },
               ]}
             >
-              <View style={styles.dotCore} />
+              {/* Solo el punto se anima; el texto aparece entero para que siempre se lea bien. */}
+              <Animated.View
+                style={[
+                  styles.dotCore,
+                  {
+                    opacity: a,
+                    transform: [
+                      { scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },
+                    ],
+                  },
+                ]}
+              />
               <Text style={styles.dotLabel}>{dot.trade}</Text>
-            </Animated.View>
+            </View>
           );
         })}
       <Text style={styles.radarCaption}>Ejemplo · profesionales en línea cerca de ti</Text>
@@ -366,7 +377,7 @@ const styles = StyleSheet.create({
   },
   dotLabel: {
     fontFamily: fonts.bodySemibold,
-    fontSize: 11,
+    fontSize: 14,
     color: colors.text,
     backgroundColor: colors.surface,
     paddingHorizontal: 4,
@@ -377,7 +388,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 8,
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 14,
     color: colors.textSecondary,
   },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
