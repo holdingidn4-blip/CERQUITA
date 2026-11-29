@@ -156,10 +156,11 @@ export default function Solicitudes() {
     }, [online]),
   );
 
-  async function toggleOnline(next: boolean) {
+  /** Cambia el estado en línea; devuelve si quedó como se pidió. */
+  async function toggleOnline(next: boolean): Promise<boolean> {
     const { data: session } = await supabase.auth.getSession();
     const uid = session.session?.user.id;
-    if (!uid || !status) return;
+    if (!uid || !status) return false;
     // Aviso destacado antes del permiso de ubicación en segundo plano (política de Google Play).
     if (
       next &&
@@ -168,7 +169,7 @@ export default function Solicitudes() {
       !(await locationDisclosureSeen())
     ) {
       router.push({ pathname: '/permiso-ubicacion', params: { modo: 'en-linea' } });
-      return;
+      return false;
     }
     setSwitching(true);
     setError(null);
@@ -178,7 +179,7 @@ export default function Solicitudes() {
       if (!point) {
         setSwitching(false);
         setError('Para recibir pedidos cerca necesitamos tu ubicación mientras estés en línea.');
-        return;
+        return false;
       }
       lastPoint = approxPointWkt(point.latitude, point.longitude);
     }
@@ -192,6 +193,7 @@ export default function Solicitudes() {
     if (saveError) setError('No pudimos cambiar tu estado. Intenta de nuevo.');
     if (!next) await stopPresence();
     await load();
+    return !saveError;
   }
 
   useEffect(() => {
@@ -199,8 +201,9 @@ export default function Solicitudes() {
     // Se difiere un instante: la conexión hace varias llamadas y actualiza el estado al terminar.
     const timer = setTimeout(() => {
       router.setParams({ conectar: undefined });
-      toggleOnline(true).then(() => {
-        if (segundoPlano === 'no')
+      toggleOnline(true).then((online) => {
+        // Solo si de verdad quedó en línea: si negó la ubicación, ya se muestra ese error.
+        if (online && segundoPlano === 'no')
           setError(
             'Estás en línea solo con la app abierta. Para recibir pedidos con la app cerrada, permite la ubicación “todo el tiempo” en los ajustes del teléfono.',
           );
@@ -404,7 +407,9 @@ export default function Solicitudes() {
                 accessibilityLabel="En línea"
                 value={status.online}
                 disabled={switching}
-                onValueChange={toggleOnline}
+                onValueChange={(next) => {
+                  toggleOnline(next);
+                }}
                 trackColor={{ true: colors.primary, false: colors.borderStrong }}
               />
             </View>

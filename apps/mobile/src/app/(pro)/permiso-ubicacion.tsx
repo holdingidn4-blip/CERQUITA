@@ -19,10 +19,11 @@ export default function PermisoUbicacion() {
     setAsking(true);
     const always = await requestLocationAlways().catch(() => false);
     setAsking(false);
+    // dismissTo vuelve a la pantalla de origen (sin duplicarla en la pila) y le pasa el resultado.
     if (job) {
-      router.replace({ pathname: '/trabajo/[id]', params: { id: job, permiso: 'ok' } });
+      router.dismissTo({ pathname: '/trabajo/[id]', params: { id: job, permiso: 'ok' } });
     } else if (modo === 'en-linea') {
-      router.replace({
+      router.dismissTo({
         pathname: '/solicitudes',
         params: { conectar: '1', ...(always ? {} : { segundoPlano: 'no' }) },
       });
