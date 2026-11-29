@@ -12,7 +12,7 @@ Actualizado: 2026-11-29. Se **reescribe** en cada fase (máx. 100 líneas, sin h
   - Revisión con capturas de la ficha: se quitaron las promesas sin definir ("Seguro Cerquita", "Garantía 30 días"), "Nuevo · Nuevo" en ofertas y textos cruzados del radar en 360 px.
   - CI fallaba a veces en el e2e: al reenviar el código, la app borraba lo que se escribía mientras llegaba la respuesta (afectaba también a usuarios). Corregido.
   - `docs/google-play.md`: ficha, seguridad de los datos, declaraciones de permisos y prueba cerrada; ícono 512 y gráfico destacado en `docs/capturas/play/`.
-- **Siguiente paso exacto:** APK `pilot` versionCode 11 y AAB versionCode 10 compilando en EAS (`49b8087`); el AAB final se recompila al subirlo a Play (incluye la corrección del reenvío). Cuando el dueño comparta la carpeta de su laptop (Claude → Ajustes → Claude Code → Remote Control) y conecte el teléfono por USB: `adb install`, `adb logcat` de cámara y micrófono, probar las secciones 1–5, grabar el video del permiso de ubicación y capturar el error 5 de F7.
+- **Siguiente paso exacto:** listos el APK `pilot` `a63fc67f` (versionCode 11) y el AAB `fca6e2af` (versionCode 10), commit `49b8087`; el AAB final se recompila al subirlo a Play (suma la corrección del reenvío del código). Cuando el dueño comparta la carpeta de su laptop (Claude → Ajustes → Claude Code → Remote Control) y conecte el teléfono por USB: `adb install`, `adb logcat` de cámara y micrófono, probar las secciones 1–5, grabar el video del permiso de ubicación y capturar el error 5 de F7.
 - Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción.
 
 ## Implementado
@@ -37,9 +37,9 @@ Actualizado: 2026-11-29. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Backend:** Supabase `cerquita` (`dknxuxrylnncbdzjqagh`, São Paulo, plan gratis). 34 migraciones aplicadas y verificadas (mismas huellas que en local), seed de Huancayo, 46 tablas, todas con RLS, 6 tareas cron.
 - **Auth:** Phone con Twilio trial (solo números verificados) + números de prueba con OTP fijo.
 - **Notificaciones:** Edge Function `send-push` (secreto en Vault) y cron cada minuto; el código de FCM está listo y se activa con `google-services.json` + la llave FCM V1 en EAS (pasos en `docs/servicios-externos.md`).
-- **APK:** EAS perfil `pilot`, build `2cb6a8ae` (versionCode 4, con F3, commit `a754876`, llave privada de EAS; enlace en `docs/produccion.md`). Falta el de F4. Quien tenga el build 4 de CI (llave de depuración) debe desinstalarlo antes.
+- **APK:** EAS perfil `pilot`, build `a63fc67f` (versionCode 11, commit `49b8087`, llave privada de EAS; enlace en `docs/produccion.md`). Quien tenga un APK de CI (llave de depuración) debe desinstalarlo antes.
 - **Panel:** https://cerquita-nine.vercel.app (Vercel, rama `main`). Sin sesión → `/login`. Públicas: `/inicio`, `/terminos`, `/privacidad`.
-- **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `a1a6c154` (versionCode 2), llave en EAS.
+- **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `fca6e2af` (versionCode 10), llave en EAS.
 
 ## Pruebas (última corrida)
 - Local (2026-11-29, base reseteada): pgTAP 700 (21 suites), e2e 207 pasos (landing, términos, privacidad, robots.txt y menú por áreas), unitarias 242, revisión de 78 pantallas claro/oscuro con 0 observaciones, Lighthouse móvil `/inicio` 97/100/100/100, `/terminos` 99/100/100/100, `/privacidad` 97/100/100/100, formato + lint + tipos. Todo en verde.
