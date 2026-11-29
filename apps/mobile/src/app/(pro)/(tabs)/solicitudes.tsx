@@ -13,10 +13,11 @@ import {
   SERVICE_LABELS,
   type JobStatus,
 } from '@cerquita/shared';
-import { Link, router, useFocusEffect } from 'expo-router';
+import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -32,7 +33,12 @@ import { confirm } from '@/lib/confirm';
 import type { NearbyJob } from '@/orders/types';
 import { useDebt } from '@/pro/use-debt';
 import { getCurrentPoint } from '@/lib/location';
-import { startPresence, stopPresence } from '@/service/tracking';
+import {
+  hasLocationPermission,
+  locationDisclosureSeen,
+  startPresence,
+  stopPresence,
+} from '@/service/tracking';
 import { supabase } from '@/lib/supabase';
 import { usePolling } from '@/lib/use-polling';
 import { colors, fonts, radii } from '@/theme';
@@ -53,6 +59,11 @@ type Reliability = {
 };
 
 export default function Solicitudes() {
+  // Vuelta de la pantalla de explicación de la ubicación: conectar sola y avisar si quedó sin segundo plano.
+  const { conectar, segundoPlano } = useLocalSearchParams<{
+    conectar?: string;
+    segundoPlano?: string;
+  }>();
   const [status, setStatus] = useState<Status | null>(null);
   const [jobs, setJobs] = useState<NearbyJob[]>([]);
   const [active, setActive] = useState<{ id: string; status: JobStatus; description: string }[]>(
@@ -148,6 +159,16 @@ export default function Solicitudes() {
     const { data: session } = await supabase.auth.getSession();
     const uid = session.session?.user.id;
     if (!uid || !status) return;
+    // Aviso destacado antes del permiso de ubicación en segundo plano (política de Google Play).
+    if (
+      next &&
+      Platform.OS !== 'web' &&
+      !(await hasLocationPermission()) &&
+      !(await locationDisclosureSeen())
+    ) {
+      router.push({ pathname: '/permiso-ubicacion', params: { modo: 'en-linea' } });
+      return;
+    }
     setSwitching(true);
     setError(null);
     let lastPoint: string | undefined;
@@ -171,6 +192,23 @@ export default function Solicitudes() {
     if (!next) await stopPresence();
     await load();
   }
+
+  useEffect(() => {
+    if (conectar !== '1' || !status || status.online || switching) return;
+    // Se difiere un instante: la conexión hace varias llamadas y actualiza el estado al terminar.
+    const timer = setTimeout(() => {
+      router.setParams({ conectar: undefined });
+      toggleOnline(true).then(() => {
+        if (segundoPlano === 'no')
+          setError(
+            'Estás en línea solo con la app abierta. Para recibir pedidos con la app cerrada, permite la ubicación “todo el tiempo” en los ajustes del teléfono.',
+          );
+      });
+    }, 0);
+    return () => clearTimeout(timer);
+    // toggleOnline cambia en cada render; basta con reaccionar al regreso de la explicación.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conectar, status]);
 
   async function acceptPrice(job: NearbyJob) {
     const ok = await confirm(

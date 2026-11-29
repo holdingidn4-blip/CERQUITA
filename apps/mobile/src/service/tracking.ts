@@ -94,7 +94,8 @@ export async function startTracking(
     return true;
   }
 
-  const bg = await Location.requestBackgroundPermissionsAsync().catch(() => ({ status: 'denied' }));
+  // El permiso de segundo plano solo se pide en la pantalla de explicación (requestLocationAlways).
+  const bg = await Location.getBackgroundPermissionsAsync().catch(() => ({ status: 'denied' }));
   if (await Location.hasStartedLocationUpdatesAsync(TRACKING_TASK)) {
     await Location.stopLocationUpdatesAsync(TRACKING_TASK);
   }
@@ -130,9 +131,37 @@ export async function stopTracking(): Promise<void> {
   }
 }
 
+const DISCLOSURE_KEY = 'cerquita:location-disclosure';
+
+/**
+ * ¿Ya puede seguir con la app cerrada? En el teléfono pide el permiso de segundo plano ("Permitir todo
+ * el tiempo"); en web basta el de primer plano.
+ */
 export async function hasLocationPermission(): Promise<boolean> {
-  const { status } = await Location.getForegroundPermissionsAsync();
+  if (Platform.OS === 'web') {
+    const { status } = await Location.getForegroundPermissionsAsync();
+    return status === 'granted';
+  }
+  const { status } = await Location.getBackgroundPermissionsAsync();
   return status === 'granted';
+}
+
+/** El pro ya leyó la explicación de la ubicación y tocó "Continuar". */
+export async function locationDisclosureSeen(): Promise<boolean> {
+  return (await AsyncStorage.getItem(DISCLOSURE_KEY)) === '1';
+}
+
+/**
+ * Solo desde la pantalla de explicación (política de Google Play: aviso destacado antes del permiso).
+ * Pide primer plano y luego segundo plano; devuelve si quedó "todo el tiempo".
+ */
+export async function requestLocationAlways(): Promise<boolean> {
+  await AsyncStorage.setItem(DISCLOSURE_KEY, '1');
+  const fg = await Location.requestForegroundPermissionsAsync();
+  if (fg.status !== 'granted') return false;
+  if (Platform.OS === 'web') return true;
+  const bg = await Location.requestBackgroundPermissionsAsync().catch(() => ({ status: 'denied' }));
+  return bg.status === 'granted';
 }
 
 /**
@@ -143,9 +172,8 @@ export async function startPresence(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   if ((await AsyncStorage.getItem(MODE_KEY)) === 'job' && (await AsyncStorage.getItem(JOB_KEY)))
     return true; // ya hay un servicio
-  const fg = await Location.requestForegroundPermissionsAsync();
-  if (fg.status !== 'granted') return false;
-  const bg = await Location.requestBackgroundPermissionsAsync().catch(() => ({ status: 'denied' }));
+  // Sin "Permitir todo el tiempo" no se pide aquí: la app manda la posición solo mientras está abierta.
+  const bg = await Location.getBackgroundPermissionsAsync().catch(() => ({ status: 'denied' }));
   if (bg.status !== 'granted') return false;
   await AsyncStorage.setItem(MODE_KEY, PRESENCE);
   if (await Location.hasStartedLocationUpdatesAsync(TRACKING_TASK))

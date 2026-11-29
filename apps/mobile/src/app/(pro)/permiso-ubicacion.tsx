@@ -1,17 +1,35 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { requestLocationAlways } from '@/service/tracking';
 import { colors, fonts, radii } from '@/theme';
 
-/** Pantalla 13: explicación propia antes del permiso del sistema. “Ahora no” no insiste. */
+/**
+ * Pantalla 13: aviso destacado antes del permiso del sistema (política de Google Play para la ubicación
+ * en segundo plano). El permiso se pide recién al tocar "Continuar"; "Ahora no" no lo pide ni insiste.
+ * Viene de "En línea" (modo=en-linea) o de "Ir al domicilio" (job).
+ */
 export default function PermisoUbicacion() {
-  const { job } = useLocalSearchParams<{ job?: string }>();
-  const back = () =>
-    job
-      ? router.replace({ pathname: '/trabajo/[id]', params: { id: job, permiso: 'ok' } })
-      : router.back();
+  const { job, modo } = useLocalSearchParams<{ job?: string; modo?: string }>();
+  const [asking, setAsking] = useState(false);
+  const back = async () => {
+    setAsking(true);
+    const always = await requestLocationAlways().catch(() => false);
+    setAsking(false);
+    if (job) {
+      router.replace({ pathname: '/trabajo/[id]', params: { id: job, permiso: 'ok' } });
+    } else if (modo === 'en-linea') {
+      router.replace({
+        pathname: '/solicitudes',
+        params: { conectar: '1', ...(always ? {} : { segundoPlano: 'no' }) },
+      });
+    } else {
+      router.back();
+    }
+  };
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.content}>
@@ -19,8 +37,8 @@ export default function PermisoUbicacion() {
           Cerquita usa tu ubicación
         </Text>
         <Text style={styles.body}>
-          Mientras estés en línea o tengas un servicio aceptado (incluso con la app en segundo
-          plano), para:
+          Cerquita recopila tu ubicación mientras estás en línea o tienes un servicio aceptado,
+          incluso con la app cerrada o en segundo plano, para:
         </Text>
         {[
           'Mostrar a clientes cercanos tu disponibilidad',
@@ -36,12 +54,13 @@ export default function PermisoUbicacion() {
         <View style={styles.note}>
           <Text style={styles.noteText}>
             Con el cliente solo se comparte durante un servicio y se corta al terminar o cancelar.
-            Desconectado no se envía nada. Puedes desactivarla en Ajustes.
+            Desconectado no se envía nada. Para recibir pedidos con la app cerrada, elige “Permitir
+            todo el tiempo”. Puedes cambiarlo en los ajustes del teléfono.
           </Text>
         </View>
       </View>
       <View style={styles.footer}>
-        <Button label="Continuar" onPress={back} />
+        <Button label="Continuar" onPress={back} loading={asking} />
         <Button variant="ghost" label="Ahora no" onPress={() => router.back()} />
         <Text style={styles.secondary}>
           Después de “Continuar” verás el permiso de tu teléfono.

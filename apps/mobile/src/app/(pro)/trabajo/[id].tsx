@@ -36,7 +36,12 @@ import { useSettingInt } from '@/lib/settings';
 import { supabase } from '@/lib/supabase';
 import { SosButton } from '@/components/sos-button';
 import { ContactActions, StepBar } from '@/service/contact-actions';
-import { hasLocationPermission, startTracking, stopTracking } from '@/service/tracking';
+import {
+  hasLocationPermission,
+  locationDisclosureSeen,
+  startTracking,
+  stopTracking,
+} from '@/service/tracking';
 import { useService } from '@/service/use-service';
 import { ReceiptButton } from '@/service/after-service';
 import { SupervisedNotice } from '@/service/supervised-notice';
@@ -82,7 +87,7 @@ export default function Trabajo() {
   }
 
   async function goToHome() {
-    if (!(await hasLocationPermission()) && permiso !== 'ok') {
+    if (!(await hasLocationPermission()) && !(await locationDisclosureSeen()) && permiso !== 'ok') {
       router.push({ pathname: '/permiso-ubicacion', params: { job: id } });
       return;
     }

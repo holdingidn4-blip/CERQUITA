@@ -60,7 +60,7 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Cerquita usa tu ubicación para mostrarte profesionales cerca y ubicar tu pedido.",
-          "locationAlwaysAndWhenInUsePermission": "Cerquita comparte tu ubicación con el cliente solo durante un servicio aceptado, desde “Ir al domicilio” hasta “Terminado”.",
+          "locationAlwaysAndWhenInUsePermission": "Mientras estás en línea, Cerquita usa tu ubicación, incluso con la app cerrada, para enviarte pedidos cerca y prevenir fraudes. Con tu cliente solo se comparte durante un servicio, desde “Ir al domicilio” hasta “Terminado”.",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true,
           "isIosBackgroundLocationEnabled": true

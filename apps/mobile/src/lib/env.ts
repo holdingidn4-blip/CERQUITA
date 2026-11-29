@@ -17,9 +17,15 @@ export const env = {
 
 export const isSupabaseConfigured = env.supabaseUrl !== '' && env.supabaseAnonKey !== '';
 
-/** URLs legales por entorno. TODO(decidir): URLs definitivas (sin ellas se usan las de ejemplo). */
+/** Sitio público (landing y páginas legales). Se puede cambiar por entorno cuando haya dominio propio. */
+const siteUrl = (process.env.EXPO_PUBLIC_SITE_URL || 'https://cerquita-nine.vercel.app').replace(
+  /\/$/,
+  '',
+);
+
+/** URLs legales: por defecto, las páginas publicadas en el sitio; cada una se puede reemplazar por entorno. */
 export const legalUrls = {
-  terms: process.env.EXPO_PUBLIC_TERMS_URL || 'https://example.com/terminos',
-  privacy: process.env.EXPO_PUBLIC_PRIVACY_URL || 'https://example.com/privacidad',
-  personalData: process.env.EXPO_PUBLIC_PERSONAL_DATA_URL || 'https://example.com/datos',
+  terms: process.env.EXPO_PUBLIC_TERMS_URL || `${siteUrl}/terminos`,
+  privacy: process.env.EXPO_PUBLIC_PRIVACY_URL || `${siteUrl}/privacidad`,
+  personalData: process.env.EXPO_PUBLIC_PERSONAL_DATA_URL || `${siteUrl}/privacidad#tus-derechos`,
 } as const;
