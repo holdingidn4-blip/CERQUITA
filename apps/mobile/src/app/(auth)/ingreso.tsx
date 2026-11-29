@@ -76,6 +76,8 @@ export default function Ingreso() {
     }
     setBusy(true);
     setError(null);
+    // Se limpia al pedir, no al responder: lo que escriba mientras llega la respuesta no se borra.
+    setCode('');
     const { error: otpError } = await supabase.auth.signInWithOtp({ phone });
     setBusy(false);
     if (otpError) {
@@ -83,7 +85,6 @@ export default function Ingreso() {
       return;
     }
     setStep('code');
-    setCode('');
     setWrongCodes(0);
     setResendIn(OTP_RESEND_SECONDS);
     setTimeout(() => codeInput.current?.focus(), 100);

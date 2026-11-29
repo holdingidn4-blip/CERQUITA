@@ -183,7 +183,8 @@ try {
   );
   await client.waitForSelector('text=Reenviar código', { timeout: 70000 });
   await client.click('text=Reenviar código');
-  await client.waitForSelector('text=Código que te enviamos');
+  // El reenvío terminó cuando vuelve la cuenta regresiva (antes la prueba escribía en paralelo).
+  await client.waitForSelector('text=/Reenviar en \\d+ s/');
   await client.fill('input[autocomplete=sms-otp]', OTP);
   await client.click('text=Ingresar');
   await client.waitForURL('**/registro');
