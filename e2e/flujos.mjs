@@ -94,6 +94,26 @@ try {
       (await outsider.isVisible('#capacitaciones')),
     'la landing es pública: llamadas para cliente y profesional, confianza y capacitaciones',
   );
+  check(
+    (await outsider.locator('#oficios li').count()) === 9 &&
+      (await outsider.isVisible('#preguntas')) &&
+      (await outsider.isVisible('footer a[href="/privacidad"]')),
+    'la landing muestra los 9 oficios, preguntas frecuentes y enlaces legales',
+  );
+  for (const [path, title] of [
+    ['/terminos', 'Términos y condiciones'],
+    ['/privacidad', 'Política de privacidad'],
+  ]) {
+    await outsider.goto(`${ADMIN}${path}`, { waitUntil: 'networkidle' });
+    check(
+      outsider.url().endsWith(path) && (await outsider.isVisible(`h1:has-text("${title}")`)),
+      `${title} es pública (sin sesión)`,
+    );
+  }
+  check(
+    (await (await outsider.request.get(`${ADMIN}/robots.txt`)).text()).includes('Allow: /inicio'),
+    'robots.txt indexa solo el sitio público',
+  );
   await adminLogin(outsider, '900 000 002');
   const pedroCodeAt = Date.now();
   await outsider.waitForURL('**/no-autorizado');
@@ -107,6 +127,15 @@ try {
   check(
     await admin.isVisible('text=Revisor: Rita Revisora'),
     'revisora entra al panel y ve su rol',
+  );
+  check(
+    (await admin.locator('nav[aria-label=Secciones] h2').allTextContents()).join('|') ===
+      'Operación|Verificación|Finanzas|Sistema' &&
+      (await admin.getAttribute(
+        'nav[aria-label=Secciones] a[href="/verificacion"]',
+        'aria-current',
+      )) === 'page',
+    'el menú del panel está agrupado por áreas y marca la sección actual',
   );
   check(
     await admin.isVisible('text=Pedro Gasfitero · Electricista'),

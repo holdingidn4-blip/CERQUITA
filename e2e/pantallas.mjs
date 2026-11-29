@@ -255,6 +255,10 @@ await sweep(proNuevo, [['registro-paso-1', '/registro']], 'pro-nuevo');
     const p = await c.newPage();
     await p.goto(`${ADMIN}/inicio`, { waitUntil: 'networkidle' });
     await review(p, `landing-${scheme === 'light' ? 'claro' : 'oscuro'}`);
+    for (const legal of ['terminos', 'privacidad']) {
+      await p.goto(`${ADMIN}/${legal}`, { waitUntil: 'networkidle' });
+      await review(p, `${legal}-${scheme === 'light' ? 'claro' : 'oscuro'}`);
+    }
     await c.close();
   }
 }
