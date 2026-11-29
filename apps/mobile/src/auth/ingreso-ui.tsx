@@ -50,13 +50,15 @@ export function GradientBackground() {
 }
 
 // Posiciones (en % del radar) y oficios de los profesionales simulados.
+// Dos columnas (izquierda y derecha) y tres filas: los textos no se cruzan ni en pantallas de 360 px
+// y quedan encima del texto de ejemplo.
 const DOTS = [
-  { x: 0.18, y: 0.3, trade: 'Gasfitero' },
-  { x: 0.74, y: 0.22, trade: 'Electricista' },
-  { x: 0.66, y: 0.64, trade: 'Carpintero' },
-  { x: 0.3, y: 0.66, trade: 'Pintor' },
-  { x: 0.86, y: 0.5, trade: 'Limpieza' },
-  { x: 0.1, y: 0.55, trade: 'Albañil' },
+  { x: 0.06, y: 0.16, trade: 'Gasfitero' },
+  { x: 0.94, y: 0.16, trade: 'Electricista' },
+  { x: 0.94, y: 0.64, trade: 'Carpintero' },
+  { x: 0.06, y: 0.64, trade: 'Pintor' },
+  { x: 0.94, y: 0.4, trade: 'Limpieza' },
+  { x: 0.06, y: 0.4, trade: 'Albañil' },
 ];
 
 /** Radar con profesionales que "aparecen" cerca (simulado): animación corta de 300 ms por punto. */

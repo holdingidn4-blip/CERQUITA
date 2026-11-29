@@ -111,3 +111,11 @@ describe('jobTitle', () => {
     expect(jobTitle('a'.repeat(60), 10)).toBe('aaaaaaaaa…');
   });
 });
+
+describe('calificación en tarjetas de números', () => {
+  it('sin calificaciones muestra una raya (el nivel ya dice "Nuevo")', async () => {
+    const { formatRatingStat } = await import('./orders');
+    expect(formatRatingStat(null)).toBe('—');
+    expect(formatRatingStat(4.86)).toBe('4,9');
+  });
+});

@@ -160,8 +160,11 @@ export default function Ofertas() {
                 <View style={styles.flex}>
                   <Text style={styles.name}>{offer.pro_name}</Text>
                   <Text style={styles.secondary}>
-                    {levelLabel(offer.level)} · {formatRating(offer.rating_avg)} · {offer.jobs_done}{' '}
-                    {offer.jobs_done === 1 ? 'trabajo' : 'trabajos'}
+                    {levelLabel(offer.level)}
+                    {offer.rating_avg !== null && offer.rating_avg !== undefined
+                      ? ` · ★ ${formatRating(offer.rating_avg)}`
+                      : ''}{' '}
+                    · {offer.jobs_done} {offer.jobs_done === 1 ? 'trabajo' : 'trabajos'}
                   </Text>
                 </View>
                 <View style={styles.priceCol}>

@@ -17,7 +17,7 @@ export const LEGAL_TERMS_SUMMARY: { title: string; body: string }[] = [
   },
   {
     title: 'Acuerdos fuera de la app',
-    body: 'Los pagos o acuerdos fuera de la app pierden el Seguro Cerquita y la Garantía por 30 días, y Cerquita no podrá ayudarte con un reclamo.',
+    body: 'Si el pago o el acuerdo se hacen fuera de la app, Cerquita no podrá ayudarte con un reclamo.',
   },
   {
     title: 'Comunicación interna',

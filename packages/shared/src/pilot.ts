@@ -32,9 +32,12 @@ export const MATERIAL_STORE_LABELS: Record<string, string> = {
   otro: 'Otro',
 };
 
-/** Aviso antifraude que se muestra al cliente y al profesional. TODO(decidir): respaldo legal del seguro y la garantía. */
+/**
+ * Aviso antifraude que se muestra al cliente y al profesional. No promete seguro ni garantía: siguen sin
+ * definir (decisión del dueño con un abogado, docs/reglas-negocio.md §13).
+ */
 export const OFF_APP_WARNING =
-  'Los pagos fuera de la app pierden el Seguro Cerquita y la Garantía por 30 días.';
+  'Si pagas o acuerdas fuera de la app, Cerquita no podrá ayudarte con un reclamo.';
 
 /** Monedas soportadas; el piloto usa PEN. */
 const CURRENCY_SYMBOLS: Record<string, string> = {

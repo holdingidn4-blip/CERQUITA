@@ -72,6 +72,12 @@ export function formatRating(avg: number | string | null | undefined): string {
   return Number(avg).toFixed(1).replace('.', ',');
 }
 
+/** Para tarjetas de números: "4,9" o "—" si aún no tiene calificaciones (el nivel ya dice "Nuevo"). */
+export function formatRatingStat(avg: number | string | null | undefined): string {
+  if (avg === null || avg === undefined || avg === '') return '—';
+  return formatRating(avg);
+}
+
 /** Precio mínimo y máximo que acepta un pedido (S/ 10 a S/ 5 000). */
 export const MIN_JOB_PRICE_CENTS = 1000;
 export const MAX_JOB_PRICE_CENTS = 500000;

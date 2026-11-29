@@ -1,6 +1,6 @@
 import {
   distanceAndEta,
-  formatRating,
+  formatRatingStat,
   formatSoles,
   levelLabel,
   PRO_LEVELS,
@@ -95,7 +95,7 @@ export default function PerfilProfesional() {
           <Text style={styles.secondary}>{PRO_LEVELS[profile.level as ProLevelSlug]?.hint}</Text>
         </View>
         <View style={styles.stats}>
-          <Stat value={formatRating(profile.rating_avg)} label="Calificación" />
+          <Stat value={formatRatingStat(profile.rating_avg)} label="Calificación" />
           <Stat value={String(profile.jobs_done)} label="Trabajos" />
           <Stat value={String(profile.ratings_count)} label="Reseñas" />
         </View>

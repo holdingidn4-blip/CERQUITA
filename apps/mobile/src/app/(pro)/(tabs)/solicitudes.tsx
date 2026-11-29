@@ -2,6 +2,7 @@ import {
   approxPointWkt,
   distanceAndEta,
   formatRating,
+  formatRatingStat,
   formatSoles,
   debtMessage,
   formatSchedule,
@@ -297,7 +298,7 @@ export default function Solicitudes() {
               <Text style={styles.statLabel}>Puntos</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>{formatRating(rep?.rating_avg ?? null)}</Text>
+              <Text style={styles.statValue}>{formatRatingStat(rep?.rating_avg ?? null)}</Text>
               <Text style={styles.statLabel}>Calificación</Text>
             </View>
             <View style={styles.stat}>

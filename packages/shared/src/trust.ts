@@ -28,7 +28,7 @@ export const CHAT_BLOCK_MESSAGES: Record<ChatViolation, string> = {
     'Por tu seguridad no se pueden compartir números de teléfono. Coordinen todo por este chat.',
   email: 'Por tu seguridad no se pueden compartir correos. Coordinen todo por este chat.',
   keyword:
-    'Mantén la conversación dentro de Cerquita: los acuerdos y pagos fuera de la app pierden el Seguro Cerquita y la Garantía por 30 días.',
+    'Mantén la conversación dentro de Cerquita: si el acuerdo o el pago se hacen fuera de la app, no podremos ayudarte con un reclamo.',
 };
 
 /** Aviso del diagnóstico exprés por video. */
