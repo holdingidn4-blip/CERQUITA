@@ -164,7 +164,7 @@ Se leen con `setting_int` / `setting_text`: primero `city:<ciudad>`, luego `glob
 | `training_code_window_hours` · `training_quiz_max_attempts` | 12 · 3 | Capacitaciones |
 
 ## 13. Decisiones abiertas (del dueño)
-- “Seguro Cerquita” y “Garantía por 30 días” aparecen en avisos de la app pero **no están definidos**: definirlos con un abogado o retirar el texto antes de abrir al público.
+- “Seguro Cerquita” y “Garantía por 30 días” **no están definidos**: desde el 29/11 la app, la landing y los términos ya no los prometen (dicen que, fuera de la app, Cerquita no podrá ayudar con un reclamo). Si se definen con un abogado, se vuelven a anunciar.
 - Tarifario y precios del catálogo de producción son **estimados**: validarlos con profesionales de Huancayo.
 - Términos y política de privacidad: borrador en `docs/legal/terminos-borrador.md`, falta revisión legal (Ley 29733, uso del GPS para antifraude).
 - Comprobantes de pago por la comisión (SUNAT): por definir con un contador.

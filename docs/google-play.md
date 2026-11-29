@@ -51,7 +51,7 @@ Cerquita es una plataforma intermediaria: conecta clientes con profesionales ind
 **Gráficos** (generados en `docs/capturas/play/`, revísalos antes de subir):
 - Ícono 512×512: `icono-512.png`.
 - Gráfico destacado 1024×500: `destacado-1024x500.png`.
-- Capturas de teléfono 1080×1920 (de 2 a 8): `captura-1…n.png`. Son de la app exportada; cuando tengamos el teléfono las reemplazamos por capturas del APK real.
+- Capturas de teléfono 1080×1920 (8, sin transparencia): `captura-1.png` ingreso · `2` nuevo pedido con catálogo · `3` ofertas · `4` profesional en camino con código · `5` chat · `6` inicio del profesional · `7` cotizar · `8` perfil del profesional. Son de la app exportada con datos de ejemplo; cuando tengamos el teléfono las reemplazamos por capturas del APK real.
 
 ## 2. Contenido de la app (Play Console → Política → Contenido de la app)
 - **Anuncios:** No contiene anuncios.

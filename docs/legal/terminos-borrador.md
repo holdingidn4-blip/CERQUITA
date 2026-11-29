@@ -1,7 +1,10 @@
 # Términos y condiciones de Cerquita — BORRADOR
 
-> **Borrador para revisión legal.** No publicar sin la validación de un abogado (Código de Protección y Defensa del
-> Consumidor, Ley 29571; Ley de Protección de Datos Personales, Ley 29733, y su reglamento).
+> La versión publicada (piloto) está en `apps/admin/src/app/(sitio)/terminos/page.tsx` → `/terminos`.
+
+> **Borrador para revisión legal.** La versión del piloto se publicó por pedido del dueño (F8, Google Play exige términos y
+> privacidad) con el aviso "en revisión legal". Antes del lanzamiento público, un abogado debe validarla (Código de Protección
+> y Defensa del Consumidor, Ley 29571; Ley de Protección de Datos Personales, Ley 29733, y su reglamento).
 
 ## 1. Qué es Cerquita
 Cerquita es una **plataforma de intermediación tecnológica**. Pone en contacto a personas que necesitan un servicio del
@@ -27,8 +30,8 @@ si el trabajo se realiza.
 
 ## 5. Comunicación interna y acuerdos fuera de la app
 Toda la comunicación entre cliente y profesional se hace por el chat de Cerquita. No se comparten teléfonos ni correos. Los
-**pagos o acuerdos fuera de la app pierden el Seguro Cerquita y la Garantía por 30 días**, y Cerquita no podrá intervenir en
-un reclamo. TODO(decidir): condiciones del Seguro Cerquita y de la Garantía por 30 días.
+**pagos o acuerdos fuera de la app** quedan sin respaldo: Cerquita no podrá intervenir en un reclamo. (El "Seguro Cerquita" y la
+"Garantía por 30 días" se retiraron de la app y de la versión publicada hasta definirlos con un abogado.)
 
 ## 6. Puntos Cerquita
 Los clientes ganan puntos por trabajos confirmados en la app y los canjean como descuento (hasta el 20 % de la mano de obra).
