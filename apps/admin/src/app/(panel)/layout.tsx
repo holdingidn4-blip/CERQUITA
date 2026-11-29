@@ -1,9 +1,9 @@
 import { maskPhone, type OpsHealth, opsIssues } from '@cerquita/shared';
-import Link from 'next/link';
 
 import { createClient, requireStaff } from '@/lib/supabase/server';
 
 import { signOut } from '../actions';
+import { NavLink } from './_components/nav-link';
 import styles from './panel.module.css';
 
 const STAFF_LABELS = { reviewer: 'Revisor', support: 'Soporte', admin: 'Administrador' } as const;
@@ -51,62 +51,63 @@ export default async function PanelLayout({ children }: LayoutProps<'/'>) {
     .eq('id', staff.userId)
     .maybeSingle();
 
+  // Menú por áreas: lo que se atiende cada día arriba, la configuración al final.
+  const areas: {
+    title: string;
+    links: { href: string; label: string; count?: number | null }[];
+  }[] = [
+    {
+      title: 'Operación',
+      links: [
+        { href: '/buscar', label: 'Buscar' },
+        { href: '/sos', label: 'Alertas SOS', count: sos },
+        { href: '/soporte', label: 'Soporte', count: tickets },
+        { href: '/reportes', label: 'Reportes', count: reportsOpen },
+        { href: '/reclamos', label: 'Reclamos' },
+        { href: '/sospechas', label: 'Sospechas', count: suspicions },
+        { href: '/apelaciones', label: 'Apelaciones', count: appeals },
+        { href: '/supervision', label: 'Supervisión', count: supervisions },
+      ],
+    },
+    {
+      title: 'Verificación',
+      links: [
+        { href: '/verificacion', label: 'Verificación', count },
+        { href: '/catalogo', label: 'Catálogo', count: jobRequests },
+        { href: '/lista-negra', label: 'Lista negra' },
+        { href: '/capacitaciones', label: 'Capacitaciones' },
+      ],
+    },
+    {
+      title: 'Finanzas',
+      links: [
+        { href: '/constancias', label: 'Constancias', count: proofs },
+        { href: '/tarifario', label: 'Tarifario' },
+      ],
+    },
+    {
+      title: 'Sistema',
+      links: [
+        { href: '/metricas', label: 'Métricas' },
+        { href: '/sistema', label: 'Sistema', count: systemIssues },
+        { href: '/parametros', label: 'Parámetros' },
+      ],
+    },
+  ];
+
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
         <div className={styles.brand}>Cerquita · Admin</div>
         <nav className={styles.nav} aria-label="Secciones">
-          <Link href="/buscar" className={styles.navItem}>
-            Buscar
-          </Link>
-          <Link href="/metricas" className={styles.navItem}>
-            Métricas
-          </Link>
-          <Link href="/sistema" className={styles.navItem}>
-            Sistema <span className={styles.count}>{systemIssues}</span>
-          </Link>
-          <Link href="/verificacion" className={styles.navItem}>
-            Verificación <span className={styles.count}>{count ?? 0}</span>
-          </Link>
-          <Link href="/constancias" className={styles.navItem}>
-            Constancias <span className={styles.count}>{proofs ?? 0}</span>
-          </Link>
-          <Link href="/sos" className={styles.navItem}>
-            Alertas SOS <span className={styles.count}>{sos ?? 0}</span>
-          </Link>
-          <Link href="/sospechas" className={styles.navItem}>
-            Sospechas <span className={styles.count}>{suspicions}</span>
-          </Link>
-          <Link href="/soporte" className={styles.navItem}>
-            Soporte <span className={styles.count}>{tickets ?? 0}</span>
-          </Link>
-          <Link href="/reportes" className={styles.navItem}>
-            Reportes <span className={styles.count}>{reportsOpen ?? 0}</span>
-          </Link>
-          <Link href="/apelaciones" className={styles.navItem}>
-            Apelaciones <span className={styles.count}>{appeals ?? 0}</span>
-          </Link>
-          <Link href="/supervision" className={styles.navItem}>
-            Supervisión <span className={styles.count}>{supervisions ?? 0}</span>
-          </Link>
-          <Link href="/catalogo" className={styles.navItem}>
-            Catálogo <span className={styles.count}>{jobRequests ?? 0}</span>
-          </Link>
-          <Link href="/capacitaciones" className={styles.navItem}>
-            Capacitaciones
-          </Link>
-          <Link href="/reclamos" className={styles.navItem}>
-            Reclamos
-          </Link>
-          <Link href="/lista-negra" className={styles.navItem}>
-            Lista negra
-          </Link>
-          <Link href="/tarifario" className={styles.navItem}>
-            Tarifario
-          </Link>
-          <Link href="/parametros" className={styles.navItem}>
-            Parámetros
-          </Link>
+          {areas.map((area) => (
+            <div key={area.title} className={styles.navGroup}>
+              <h2 className={styles.navTitle}>{area.title}</h2>
+              {area.links.map((l) => (
+                <NavLink key={l.href} href={l.href} label={l.label} count={l.count} />
+              ))}
+            </div>
+          ))}
         </nav>
         <div className={styles.me}>
           <span>

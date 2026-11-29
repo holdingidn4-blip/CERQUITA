@@ -20,7 +20,7 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
 }
 .navItem {
   display: flex;
@@ -35,6 +35,31 @@
 }
 a.navItem:hover {
   background: var(--background);
+}
+.navActive {
+  background: var(--primary-soft);
+  color: var(--text);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+a.navActive:hover {
+  background: var(--primary-soft);
+}
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.navGroup + .navGroup {
+  margin-top: 14px;
+}
+.navTitle {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+  padding: 0 12px 4px;
 }
 .navSoon {
   color: var(--text-secondary);
