@@ -1,16 +1,18 @@
 # Cerquita · Estado
 
-Actualizado: 2026-11-25. Se **reescribe** en cada fase (máx. 100 líneas, sin historial; el historial está en git y `docs/progreso.md`).
+Actualizado: 2026-11-29. Se **reescribe** en cada fase (máx. 100 líneas, sin historial; el historial está en git y `docs/progreso.md`).
 
 ## Plan de lanzamiento (F1–F8) y correcciones de la prueba en teléfono
-- **Fase actual:** `cerquita-prompt-correcciones`. Secciones 0 a 4 hechas en código, con pgTAP, e2e y revisión de capturas; **ninguna probada aún en el teléfono** (no hay carpeta de la laptop compartida por Remote Control). Sigue la sección 5 (landing nueva y menú del panel por áreas).
-- **Último paso terminado (sección 4, catálogo de trabajos):**
-  - 9 a 12 trabajos por oficio con palabras de búsqueda (buscador sin tildes, por comienzo de palabra).
-  - Trabajos de riesgo (gas, termas, tableros, cableado, pozo a tierra, medidor, duchas eléctricas, cocinas a gas, cerrajería, techos, ampliaciones, enfermos, postoperatorio, movilidad escolar) aprobados a cada pro por separado; sin aprobación no ve, no recibe aviso ni cotiza ese pedido.
-  - "Otro trabajo": pendiente de revisión, sin pedidos hasta que soporte lo agregue al catálogo (común o de riesgo).
-  - El cliente elige el trabajo al pedir (opcional, 6 visibles + "Ver todos"); el pro lo ve en la solicitud.
-  - Panel → Catálogo (editar, agregar, activar, riesgo, orden) y, en Verificación, aprobar o rechazar cada trabajo de riesgo.
-- **Siguiente paso exacto:** sección 5. En paralelo, cuando el dueño comparta la carpeta de su laptop (Claude → Ajustes → Claude Code → Remote Control) y conecte el teléfono por USB con depuración activada: `adb install` del APK `834dded0`, `adb logcat` al tocar "Permitir cámara y micrófono" y probar las secciones 1–4 con capturas.
+- **Fase actual:** `cerquita-prompt-correcciones`. Secciones 0 a 5 hechas en código, con pruebas y revisión de capturas; **ninguna probada aún en el teléfono** (no hay carpeta de la laptop compartida por Remote Control). Sección 8 (Google Play) avanzada hasta antes de publicar.
+- **Último paso terminado (sección 5 y parte de la 8):**
+  - Landing nueva `/inicio`: héroe con radar animado (solo CSS, respeta "reducir movimiento"), 3 pasos, 9 oficios con íconos, confianza, profesionales, preguntas y descarga. Lighthouse móvil 97/100/100/100.
+  - `/terminos` y `/privacidad` publicadas (versión del piloto, en revisión legal), `robots.txt` y `sitemap.xml`.
+  - Menú del panel por áreas (Operación, Verificación, Finanzas, Sistema) con la sección actual marcada.
+  - Política de Google Play: el permiso de ubicación en segundo plano ahora se pide solo después del aviso destacado (antes, "En línea" lo pedía directo); textos del permiso corregidos.
+  - La app abría `example.com` en Términos y Privacidad: ahora abre las páginas publicadas.
+  - Radar del ingreso: textos a 14 px y sin fundido (contraste AA siempre).
+  - `docs/google-play.md`: ficha, seguridad de los datos, declaraciones de permisos y prueba cerrada; ícono 512 y gráfico destacado en `docs/capturas/play/`.
+- **Siguiente paso exacto:** compilar el AAB y el APK `pilot` con estos cambios (EAS) y generar las capturas de la ficha. Cuando el dueño comparta la carpeta de su laptop (Claude → Ajustes → Claude Code → Remote Control) y conecte el teléfono por USB: `adb install`, `adb logcat` de cámara y micrófono, probar las secciones 1–5, grabar el video del permiso de ubicación y capturar el error 5 de F7.
 - Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción.
 
 ## Implementado
@@ -28,7 +30,7 @@ Actualizado: 2026-11-25. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Cotización y cierre (F3):** oferta con visita, mano de obra, materiales y movilidad (el servidor suma y valida el tarifario solo en mano de obra); términos fijos con "plataforma intermediaria"; un botón "Acepto" que guarda monto, desglose, fecha, hora y versión (`quote_acceptances`); cada cambio de precio = cotización nueva aceptada; fotos de antes y después obligatorias para "Terminado"; confirmación del cliente con la versión aceptada; comprobante PDF para WhatsApp; portafolio solo con permiso del cliente (revocable); cupón por falta que asume Cerquita con tope mensual; el pro apela la falta y soporte decide en el panel.
 - **Reputación y capacitaciones (F4):** calificación visible desde 3; niveles Nuevo, Verificado, De confianza y Destacado (trabajos + puntos, cero quejas confirmadas) con prioridad en las ofertas; lista negra de personas con motivo, plazo, DNI y dispositivo (solo hash) y apelación decidida por una persona; primer trabajo supervisado y muestreo en oficios de riesgo con checklist; capacitaciones con código o QR de un solo uso, cuestionario sin respuestas visibles, certificado PDF y puntos inmutables; canje de premios "próximamente".
 - **Diseño (F5):** paleta neutra con acentos vivos (verde en claro, menta neón en oscuro), modo claro y oscuro según el sistema en app, panel y landing; textos ≥ 14 px, botones ≥ 48 px, microanimación corta que respeta "reducir movimiento"; landing pública `/inicio` (mobile first) con llamadas para cliente y profesional, confianza y capacitaciones.
-- **Correcciones (sección 1–4):** video con permisos uno tras otro, botón a Ajustes y respaldo desde galería; ingreso nuevo (degradado, radar, interruptor Cliente/Profesional, celular con formato, OTP de 6 casillas); app del pro con barra inferior (Inicio, Pedidos, Ganancias, Cursos, Perfil), tarjeta de nivel y pasos de verificación; catálogo de trabajos con riesgo por trabajo.
+- **Correcciones (secciones 1–5):** video con permisos uno tras otro, botón a Ajustes y respaldo desde galería; ingreso nuevo (degradado, radar, interruptor Cliente/Profesional, celular con formato, OTP de 6 casillas); app del pro con barra inferior, tarjeta de nivel y pasos de verificación; catálogo de trabajos con riesgo por trabajo; landing nueva, términos y privacidad publicados, menú del panel por áreas.
 - **Seguridad (F1):** panel sin `service_role`; `anon` no ejecuta funciones; 59 RPC con validación interna; teléfono entre partes retirado; políticas por acción e índices en todas las claves foráneas.
 
 ## Desplegado (producción del piloto)
@@ -36,13 +38,12 @@ Actualizado: 2026-11-25. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Auth:** Phone con Twilio trial (solo números verificados) + números de prueba con OTP fijo.
 - **Notificaciones:** Edge Function `send-push` (secreto en Vault) y cron cada minuto; el código de FCM está listo y se activa con `google-services.json` + la llave FCM V1 en EAS (pasos en `docs/servicios-externos.md`).
 - **APK:** EAS perfil `pilot`, build `2cb6a8ae` (versionCode 4, con F3, commit `a754876`, llave privada de EAS; enlace en `docs/produccion.md`). Falta el de F4. Quien tenga el build 4 de CI (llave de depuración) debe desinstalarlo antes.
-- **Panel:** https://cerquita-nine.vercel.app (Vercel, rama `main`). Sin sesión → `/login`. Landing pública en `/inicio` (sin sesión).
+- **Panel:** https://cerquita-nine.vercel.app (Vercel, rama `main`). Sin sesión → `/login`. Públicas: `/inicio`, `/terminos`, `/privacidad`.
 - **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `a1a6c154` (versionCode 2), llave en EAS.
 
 ## Pruebas (última corrida)
-- Local (2026-11-25, base reseteada): pgTAP 700 (21 suites; nueva `catalog` 48), e2e 202 pasos (catálogo: buscador, riesgo pendiente, otro trabajo, aprobación aparte en el panel, pedido con trabajo), unitarias 242, revisión de 74 pantallas claro/oscuro (0 observaciones; la landing queda con 9 "revisar contraste", sección 5), formato + lint + tipos. Todo en verde. Capturas de la sección 4 revisadas y corregidas.
-- Producción (sección 4): `20261125010403` aplicada; catálogo 11/12/9/9/9/9/9/9/9 por oficio; `anon` ejecuta 0 funciones; 0 tablas sin RLS.
-- Producción (F1, revertido): borrar cuenta de pro → documentos 0 y perfil anonimizado; RPC de soporte con usuario común → 42501.
+- Local (2026-11-29, base reseteada): pgTAP 700 (21 suites), e2e 207 pasos (landing, términos, privacidad, robots.txt y menú por áreas), unitarias 242, revisión de 78 pantallas claro/oscuro con 0 observaciones, Lighthouse móvil `/inicio` 97/100/100/100, `/terminos` 99/100/100/100, `/privacidad` 97/100/100/100, formato + lint + tipos. Todo en verde.
+- Producción: catálogo `20261125010403` verificado (huellas iguales, `anon` 0 funciones, 0 tablas sin RLS); F1 revertido: borrar cuenta → documentos 0 y perfil anonimizado.
 - **No probado todavía:** ingreso real con números de prueba, cámara, GPS en segundo plano, push y flujo completo en teléfonos físicos.
 
 ## Avance técnico del piloto (A)
@@ -88,7 +89,7 @@ Cálculo: verificado 20/75 = **26,7 %** · implementado sin verificar 52/75 = **
 - **Seguridad (dueño):** borrar en Vercel las 13 variables que no se usan (lista en `docs/seguridad.md`); primer admin con un número sin código fijo; decidir si se activa el borrado de archivos huérfanos.
 - **Cuentas (dueño):** Google Play Console (USD 25): desbloquea subir el AAB y la prueba cerrada (12 personas × 14 días si es cuenta personal). Apple Developer (USD 99/año), solo si hay iOS.
 - **Servicios externos (dueño, pasos y precios en `docs/servicios-externos.md`):** Firebase (gratis) y llave FCM V1 en EAS; Twilio pagado (≈ USD 0.25 por SMS a Perú, ~USD 56/mes estimado en el piloto; **punto de parada**); Google Maps (uso gratis en Android, pide cuenta de facturación); datos de Yape/Plin y titular en Parámetros.
-- **Legal (dueño + abogado):** términos y privacidad publicados (F8 los redacta); registro ANPDP (Ley 29733); Libro de Reclamaciones; Seguro y Garantía 30 días.
+- **Legal (dueño + abogado):** revisar términos y privacidad ya publicados (versión del piloto); RUC y registro ANPDP (Ley 29733); Libro de Reclamaciones; definir o retirar "Seguro Cerquita" y "Garantía 30 días" (no se mencionan en las páginas publicadas).
 - **Cupón por falta (dueño):** confirmar monto (S/ 10) y tope mensual (S/ 500) en Panel → Parámetros; lo paga Cerquita como crédito al profesional.
 - **Tarifario (dueño + profesionales):** validar tarifas, visita, catálogo y precios de referencia de Huancayo.
 - **Prueba en 2 teléfonos físicos** (`docs/prueba-telefonos.md`): es lo que pasa A a "verificado".
@@ -96,5 +97,4 @@ Cálculo: verificado 20/75 = **26,7 %** · implementado sin verificar 52/75 = **
 
 ## Errores conocidos
 - Advisors: 83 avisos de RPC `security definer` intencionales (cada una valida quién llama; justificados en `docs/seguridad.md`); `notification_outbox` sin políticas a propósito (solo la usa el servidor).
-- El token personal de Supabase del entorno es inválido: el SQL de producción se aplica con el conector.
-- En este entorno Docker muere al reiniciar el contenedor y el proxy bloquea la API de secretos de GitHub y descargas de artefactos.
+- Entorno: el SQL de producción se aplica con el conector (`apply_migration`); Docker muere al reiniciar el contenedor; el proxy bloquea la API de secretos de GitHub.

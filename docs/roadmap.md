@@ -43,9 +43,9 @@ Marcas: `[ ]` pendiente · `[x]` hecho · **(D)** depende del dueño (cuentas, p
 - [ ] 2 Nuevo ingreso (degradado, radar, interruptor, celular con formato, OTP de 6 casillas): hecho y con e2e; **falta en el teléfono**.
 - [ ] 3 App del pro con barra inferior, tarjeta de nivel y pasos de verificación: hecho y con e2e; **falta en el teléfono**.
 - [ ] 4 Catálogo de trabajos (8–12 por oficio, buscador, "Otro trabajo" en revisión, edición en el panel, trabajos de riesgo aprobados aparte): hecho y con e2e; **falta en el teléfono**.
-- [ ] 5 Landing nueva (Lighthouse ≥ 90 en móvil) y menú del panel por áreas.
+- [x] 5 Landing nueva (Lighthouse móvil 97/100/100/100), `/terminos` y `/privacidad` publicadas, menú del panel por áreas (web: verificado con e2e, Lighthouse y revisión de pantallas).
 - [ ] 6 Flujo completo en el teléfono con capturas (incluye el error 5 de F7: comisión en dos líneas).
-- [ ] F8 Google Play: AAB, APK de EAS, ficha, privacidad y términos, prueba cerrada.
+- [ ] F8 Google Play: privacidad y términos publicados ✓, ficha y formularios listos (`docs/google-play.md`) ✓, aviso de ubicación conforme a la política ✓; faltan AAB nuevo, capturas del APK real, video del permiso y prueba cerrada (cuenta del dueño).
 
 ## P1 · Primeras semanas del piloto
 - [ ] Captcha (Turnstile u hCaptcha) y límites de envío de SMS.
