@@ -6,13 +6,13 @@ Actualizado: 2026-11-29. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Fase actual:** `cerquita-prompt-correcciones`. Secciones 0 a 5 hechas en código, con pruebas y revisión de capturas; **ninguna probada aún en el teléfono** (no hay carpeta de la laptop compartida por Remote Control). Sección 8 (Google Play) avanzada hasta antes de publicar.
 - **Último paso terminado (sección 5 y parte de la 8):**
   - Landing nueva `/inicio`: héroe con radar animado (solo CSS, respeta "reducir movimiento"), 3 pasos, 9 oficios con íconos, confianza, profesionales, preguntas y descarga. Lighthouse móvil 97/100/100/100.
-  - `/terminos` y `/privacidad` publicadas (versión del piloto, en revisión legal), `robots.txt` y `sitemap.xml`.
-  - Menú del panel por áreas (Operación, Verificación, Finanzas, Sistema) con la sección actual marcada.
+  - `/terminos` y `/privacidad` publicadas (versión del piloto, en revisión legal), `robots.txt` y `sitemap.xml`; menú del panel por áreas (Operación, Verificación, Finanzas, Sistema).
   - Política de Google Play: el permiso de ubicación en segundo plano ahora se pide solo después del aviso destacado (antes, "En línea" lo pedía directo); textos del permiso corregidos.
-  - La app abría `example.com` en Términos y Privacidad: ahora abre las páginas publicadas.
-  - Radar del ingreso: textos a 14 px y sin fundido (contraste AA siempre).
+  - La app abría `example.com` en Términos y Privacidad: ahora abre las páginas publicadas. Radar del ingreso a 14 px, sin fundido.
+  - Revisión con capturas de la ficha: se quitaron las promesas sin definir ("Seguro Cerquita", "Garantía 30 días"), "Nuevo · Nuevo" en ofertas y textos cruzados del radar en 360 px.
+  - CI fallaba a veces en el e2e: al reenviar el código, la app borraba lo que se escribía mientras llegaba la respuesta (afectaba también a usuarios). Corregido.
   - `docs/google-play.md`: ficha, seguridad de los datos, declaraciones de permisos y prueba cerrada; ícono 512 y gráfico destacado en `docs/capturas/play/`.
-- **Siguiente paso exacto:** compilar el AAB y el APK `pilot` con estos cambios (EAS) y generar las capturas de la ficha. Cuando el dueño comparta la carpeta de su laptop (Claude → Ajustes → Claude Code → Remote Control) y conecte el teléfono por USB: `adb install`, `adb logcat` de cámara y micrófono, probar las secciones 1–5, grabar el video del permiso de ubicación y capturar el error 5 de F7.
+- **Siguiente paso exacto:** APK `pilot` versionCode 11 y AAB versionCode 10 compilando en EAS (`49b8087`); el AAB final se recompila al subirlo a Play (incluye la corrección del reenvío). Cuando el dueño comparta la carpeta de su laptop (Claude → Ajustes → Claude Code → Remote Control) y conecte el teléfono por USB: `adb install`, `adb logcat` de cámara y micrófono, probar las secciones 1–5, grabar el video del permiso de ubicación y capturar el error 5 de F7.
 - Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción.
 
 ## Implementado
