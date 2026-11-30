@@ -5,7 +5,7 @@
 | Pieza | Dónde | Estado |
 | --- | --- | --- |
 | Base, Auth y Storage | Supabase `cerquita` · ref `dknxuxrylnncbdzjqagh` · São Paulo · plan gratis | Activo |
-| App Android | APK por enlace (ver “APK del piloto”) | EAS `pilot` a63fc67f (29-11, versionCode 11, secciones 0–5); los anteriores quedan obsoletos |
+| App Android | APK por enlace (ver “APK del piloto”) | EAS `pilot` 73ef40fc (30-11, versionCode 12, secciones 0–5 + reenvío del código); los anteriores quedan obsoletos |
 | Panel | Vercel · proyecto `cerquita` (rama `main`, carpeta `apps/admin`) · https://cerquita-nine.vercel.app | Desplegado (cada push a `main` despliega) |
 | App Android (tiendas) | EAS · `@holdingidn/cerquita` · perfil `production` (AAB, llave de firma guardada en EAS) | AAB `fca6e2af` (29-11, versionCode 10, commit `49b8087`); se recompila al subir a Play |
 | Notificaciones | Edge Function `send-push` (secreto en Vault `push_function_secret`) | Activa |
@@ -22,7 +22,8 @@ URL de la API: `https://dknxuxrylnncbdzjqagh.supabase.co` · clave publicable: `
 Con un token personal válido o acceso directo, usar `scripts/deploy-production.sh`.
 
 ### APK del piloto
-- **EAS (llave privada, perfil `pilot`), actual:** build `a63fc67f` (versión 0.1.0, versionCode 11, commit `49b8087`, secciones 0–5 de las correcciones): https://expo.dev/artifacts/eas/33zM2k-SXVEzaOau401DOb0OP7b-tHzQ-fiommyjoOw.apk
+- **EAS (llave privada, perfil `pilot`), actual:** build `73ef40fc` (versión 0.1.0, versionCode 12, commit `c954f82`): https://expo.dev/artifacts/eas/DRG9RTBPQ4Mu28JuXczkC9jlFF64UJWHfwZtp0DTMPo.apk
+- Anterior: `a63fc67f` (versionCode 11).
 - **AAB de producción:** build `fca6e2af` (versionCode 10, commit `49b8087`): https://expo.dev/artifacts/eas/Ox4mFEyKj6gIgQjKSLNPgeaHK-ookkKGDA_3srQmwU8.aab
 - Anterior: `2cb6a8ae` (versionCode 4, con F3).
 - Anterior EAS: build `6b8f8911` (versión 0.1.0, versionCode 3, commit `f7bf0b4`): https://expo.dev/artifacts/eas/SsUjGSY0ZqAG8mVhXqekhHnIJ2SLpNu4JMECA7Kpb74.apk — anterior a F3 (no sube fotos de antes/después): compilar uno nuevo antes de probar cierres. Quien tenga el build 4 debe desinstalarlo una vez (cambió la llave).

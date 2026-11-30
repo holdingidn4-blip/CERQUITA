@@ -37,7 +37,7 @@ Actualizado: 2026-11-29. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Backend:** Supabase `cerquita` (`dknxuxrylnncbdzjqagh`, São Paulo, plan gratis). 34 migraciones aplicadas y verificadas (mismas huellas que en local), seed de Huancayo, 46 tablas, todas con RLS, 6 tareas cron.
 - **Auth:** Phone con Twilio trial (solo números verificados) + números de prueba con OTP fijo.
 - **Notificaciones:** Edge Function `send-push` (secreto en Vault) y cron cada minuto; el código de FCM está listo y se activa con `google-services.json` + la llave FCM V1 en EAS (pasos en `docs/servicios-externos.md`).
-- **APK:** EAS perfil `pilot`, build `a63fc67f` (versionCode 11, commit `49b8087`, llave privada de EAS; enlace en `docs/produccion.md`). Quien tenga un APK de CI (llave de depuración) debe desinstalarlo antes.
+- **APK:** EAS perfil `pilot`, build `73ef40fc` (versionCode 12, commit `c954f82`, llave privada de EAS; enlace en `docs/produccion.md`). Quien tenga un APK de CI (llave de depuración) debe desinstalarlo antes.
 - **Panel:** https://cerquita-nine.vercel.app (Vercel, rama `main`). Sin sesión → `/login`. Públicas: `/inicio`, `/terminos`, `/privacidad`.
 - **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `fca6e2af` (versionCode 10), llave en EAS.
 
