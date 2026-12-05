@@ -20,7 +20,7 @@ Marcas: `[ ]` pendiente · `[x]` hecho · **(D)** depende del dueño (cuentas, p
 - [x] Privilegios por defecto: las funciones nuevas nacen cerradas sin sesión (en producción desde el 18-11).
 - [ ] **(D)** Cupón para el cliente cuando el profesional no llega: decidir quién lo paga.
 - [ ] Prueba de punta a punta en 2 teléfonos reales: registro, verificación, pedido, cotización, GPS, chat, cierre, comisión y pago.
-- [ ] **(D)** Proveedor de SMS con cobertura en Perú cargado en Supabase Auth (hasta entonces solo entran números de prueba).
+- [ ] **(D)** SMTP propio para los códigos por correo (la app ya no usa SMS; el panel sí, solo para el personal).
 - [ ] **(D)** Números reales del administrador, revisores y primeros probadores.
 - [ ] **(D)** Datos de Yape/Plin y titular en Panel → Parámetros.
 - [ ] **(D)** Clave de Google Maps para Android.
@@ -45,6 +45,10 @@ Marcas: `[ ]` pendiente · `[x]` hecho · **(D)** depende del dueño (cuentas, p
 - [ ] 4 Catálogo de trabajos (8–12 por oficio, buscador, "Otro trabajo" en revisión, edición en el panel, trabajos de riesgo aprobados aparte): hecho y con e2e; **falta en el teléfono**.
 - [x] 5 Landing nueva (Lighthouse móvil 97/100/100/100), `/terminos` y `/privacidad` publicadas, menú del panel por áreas (web: verificado con e2e, Lighthouse y revisión de pantallas).
 - [ ] 6 Flujo completo en el teléfono con capturas (incluye el error 5 de F7: comisión en dos líneas).
+- [x] 7 Ingreso con correo (código de 6 dígitos) o Google, con "Crear cuenta" e "Iniciar sesión" separados; sin SMS en la app. Migración `20261205074947` en producción; e2e 208 pasos. **(D)** Falta SMTP propio, plantillas con `{{ .Token }}` y cliente de Google (`docs/servicios-externos.md` §6).
+- [ ] 8 Área administrativa con CRM dentro de la app (personal: tablero, personas, notas y seguimiento, bandeja).
+- [ ] 9 Branding, colores e interacción en las tres áreas (cliente, profesional, administración).
+- [ ] 10 APK y AAB finales con todo lo anterior.
 - [ ] F8 Google Play: privacidad y términos publicados ✓, ficha y formularios listos (`docs/google-play.md`) ✓, aviso de ubicación conforme a la política ✓; faltan AAB nuevo, capturas del APK real, video del permiso y prueba cerrada (cuenta del dueño).
 
 ## P1 · Primeras semanas del piloto

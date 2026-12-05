@@ -93,3 +93,21 @@ describe('campo de celular con formato', () => {
     expect(formatPeruMobileInput('').hint).toBeNull();
   });
 });
+
+describe('correo para ingresar', () => {
+  it('normaliza y valida como el servidor', async () => {
+    const { isValidEmail, normalizeEmail } = await import('./auth');
+    expect(normalizeEmail('  Carla@Gmail.COM ')).toBe('carla@gmail.com');
+    expect(isValidEmail('carla@gmail.com')).toBe(true);
+    expect(isValidEmail('carla.ramos+cerquita@empresa.com.pe')).toBe(true);
+    expect(isValidEmail('carla@gmail')).toBe(false);
+    expect(isValidEmail('carla gmail.com')).toBe(false);
+    expect(isValidEmail('')).toBe(false);
+  });
+  it('enmascara el correo al mostrar a dónde llegó el código', async () => {
+    const { maskEmail } = await import('./auth');
+    expect(maskEmail('carla.ramos@gmail.com')).toBe('ca•••@gmail.com');
+    expect(maskEmail('a@b.pe')).toBe('a•••@b.pe');
+    expect(maskEmail(null)).toBe('');
+  });
+});

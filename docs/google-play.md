@@ -55,7 +55,7 @@ Cerquita es una plataforma intermediaria: conecta clientes con profesionales ind
 
 ## 2. Contenido de la app (Play Console → Política → Contenido de la app)
 - **Anuncios:** No contiene anuncios.
-- **Acceso a la app:** "Todas o algunas funciones están restringidas" → instrucciones: *Ingresa con el número de prueba y el código fijo que indicamos; elige "Necesito un servicio" para ver la app de cliente o "Ofrezco mis servicios" para la del profesional.* El número y el código los creas tú en Supabase → Authentication → Phone → *Test phone numbers* (uno solo para Google, que no sea el del admin). **No los escribas en este repositorio.**
+- **Acceso a la app:** "Todas o algunas funciones están restringidas" → instrucciones (en inglés): *Tap "Crear cuenta", choose "Necesito un servicio" (customer) or "Ofrezco mis servicios" (professional), type any email you can read and enter the 6-digit code we send (or use "Continuar con Google"). Professional features unlock after our team approves the profile; we pre-approved the reviewer account below.* Crea tú una cuenta de revisor con un correo del negocio, apruébala como profesional en el panel y pon ese correo en Play Console. **No escribas correos ni códigos en este repositorio.**
 - **Público objetivo:** solo **18 años o más**. No está dirigida a niños.
 - **Clasificación de contenido (IARC):** categoría *Utilidades, productividad, comunicación u otros*. Violencia, sexo, lenguaje, drogas y apuestas: **No**. ¿Los usuarios pueden interactuar o intercambiar contenido? **Sí** (chat entre cliente y profesional, filtrado). ¿Comparte la ubicación del usuario con otros usuarios? **Sí** (la del profesional con su cliente durante el servicio). ¿Compras digitales? **No**.
 - **App de noticias / salud / préstamos / gobierno:** No.
@@ -69,7 +69,8 @@ Cerquita es una plataforma intermediaria: conecta clientes con profesionales ind
 | --- | --- | --- | --- |
 | Ubicación aproximada y precisa | Sí (también en segundo plano, solo profesionales) | Profesionales: sí · Clientes: sí al pedir | Funcionalidad, prevención de fraude y seguridad |
 | Nombre | Sí | Sí | Funcionalidad, gestión de la cuenta |
-| Número de teléfono | Sí | Sí | Gestión de la cuenta (ingreso por SMS), seguridad |
+| Dirección de correo | Sí | Sí | Gestión de la cuenta (ingreso con código o Google), comunicaciones del servicio |
+| Número de teléfono | Sí | Opcional (contactos de confianza para SOS) | Seguridad |
 | Dirección | Sí | Clientes: sí | Funcionalidad |
 | Otra información personal (DNI, fecha de nacimiento) | Sí | Profesionales: sí | Prevención de fraude, seguridad, cumplimiento |
 | Fotos | Sí | Profesionales: sí · Clientes: opcional | Funcionalidad, prevención de fraude |
@@ -102,7 +103,8 @@ Cerquita is a home-services marketplace. Service professionals who are "online" 
 
 ## 6. Pendiente antes de subir
 - [ ] Cuenta de Play Console (dueño, USD 25).
-- [ ] Número y código de prueba para Google (dueño, en Supabase).
+- [ ] SMTP propio y plantillas con el código (dueño, `docs/servicios-externos.md` §6).
+- [ ] Cuenta de revisor con correo del negocio, aprobada como profesional (dueño).
 - [ ] Video del permiso de ubicación (cuando el teléfono esté conectado).
 - [ ] AAB nuevo con las últimas correcciones (lo compilo yo con EAS).
 - [ ] Revisión legal de términos y privacidad (abogado).

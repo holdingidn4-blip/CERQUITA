@@ -15,7 +15,7 @@ export default function Privacidad() {
   return (
     <LegalPage
       title="Política de privacidad"
-      version="Versión del piloto en Huancayo, vigente desde el 29 de noviembre de 2026. Está en revisión legal y puede cambiar antes del lanzamiento público; te avisaremos en la app."
+      version="Versión del piloto en Huancayo, vigente desde el 5 de diciembre de 2026. Está en revisión legal y puede cambiar antes del lanzamiento público; te avisaremos en la app."
     >
       <p>
         Esta política explica qué datos personales trata Cerquita cuando usas la app o este sitio,
@@ -34,9 +34,9 @@ export default function Privacidad() {
       <h2>2. Qué datos tratamos</h2>
       <ul>
         <li>
-          <strong>Todas las personas:</strong> número de celular (para ingresar con un código por
-          SMS), nombre, foto de perfil si la subes, calificaciones, reportes, mensajes del chat y
-          tickets de soporte.
+          <strong>Todas las personas:</strong> correo electrónico (para ingresar con un código o con
+          tu cuenta de Google; de Google solo recibimos tu correo y tu nombre), nombre, foto de
+          perfil si la subes, calificaciones, reportes, mensajes del chat y tickets de soporte.
         </li>
         <li>
           <strong>Clientes:</strong> pedidos (oficio, descripción, fotos, video opcional, precio),
@@ -128,8 +128,8 @@ export default function Privacidad() {
         <li>
           <strong>Proveedores que nos prestan servicios</strong> (solo para operar la app):
           almacenamiento y base de datos (Supabase), alojamiento del sitio (Vercel), envío de
-          notificaciones (Expo y Google Firebase), envío de SMS de ingreso (Twilio) y mapas (Google
-          Maps).
+          notificaciones (Expo y Google Firebase), envío de correos con el código de ingreso,
+          ingreso con Google (si lo eliges) y mapas (Google Maps).
         </li>
       </ul>
 

@@ -52,16 +52,27 @@ export function friendlyError(error: { message?: string } | null, fallback: stri
 
 /** Mensajes de error de Supabase Auth en español. */
 export function authErrorMessage(error: { code?: string; message?: string } | null): string {
+  // Sin cuenta y sin permiso para crearla: Supabase responde "Signups not allowed for otp".
+  if (error?.message?.includes('Signups not allowed'))
+    return authErrorMessage({ code: 'otp_disabled' });
   switch (error?.code) {
     case 'otp_expired':
       return 'El código venció o no es correcto. Pide uno nuevo.';
+    case 'over_email_send_rate_limit':
     case 'over_sms_send_rate_limit':
     case 'over_request_rate_limit':
       return 'Pediste muchos códigos. Espera un momento e intenta de nuevo.';
-    case 'sms_send_failed':
-      return 'No pudimos enviar el SMS. Revisa el número e intenta otra vez.';
+    case 'email_address_invalid':
+    case 'validation_failed':
+      return 'Revisa tu correo: parece que tiene un error.';
+    case 'email_provider_disabled':
     case 'phone_provider_disabled':
-      return 'El ingreso por SMS no está disponible ahora.';
+      return 'El ingreso por correo no está disponible ahora. Intenta más tarde.';
+    case 'hook_payload_invalid_content_type':
+    case 'hook_timeout':
+      return 'No pudimos crear tu cuenta ahora. Intenta en un momento.';
+    case 'otp_disabled':
+      return 'Este correo no tiene cuenta. Toca «Crear cuenta» para empezar.';
     default:
       return 'Algo salió mal. Revisa tu conexión e intenta de nuevo.';
   }

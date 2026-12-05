@@ -26,7 +26,7 @@ No hay servidor propio: **todo el backend es Supabase** y la lógica de negocio 
 | `e2e/flujos.mjs` | Playwright: 92 pasos sobre la app (export web) y el panel. |
 | `scripts/` | Despliegue. |
 
-Supabase: Postgres 17 + PostGIS · RLS en todas las tablas con permisos por columna · funciones `security definer` con helpers en el esquema `private` (no expuesto) · pg_cron + pg_net + Vault · Realtime solo en `job_messages`, `job_tracks` y `offers` (`jobs` a propósito no) · Storage privado (`verification`, `job-photos`, `payment-proofs`, `material-receipts`, `temp_media`; `avatars` público) · Auth por SMS OTP con el hook `hook_before_user_created` (solo +51 9XXXXXXXX).
+Supabase: Postgres 17 + PostGIS · RLS en todas las tablas con permisos por columna · funciones `security definer` con helpers en el esquema `private` (no expuesto) · pg_cron + pg_net + Vault · Realtime solo en `job_messages`, `job_tracks` y `offers` (`jobs` a propósito no) · Storage privado (`verification`, `job-photos`, `payment-proofs`, `material-receipts`, `temp_media`; `avatars` público) · Auth en la app por código de 6 dígitos al correo o Google; el panel sigue con SMS OTP del personal. Hook `hook_before_user_created` (correo válido o +51 9XXXXXXXX).
 
 Equivalencias de nombres: “orders” = `jobs` · “commission ledger” = `wallet_entries`.
 
@@ -44,7 +44,7 @@ pnpm e2e                          # requiere el panel en :3001 y el export web d
 pnpm check                        # formato + lint + typecheck + unitarias (igual que el CI)
 pnpm db:types                     # regenerar tipos después de una migración
 ```
-Cuentas demo **locales** (código `123456`): +51 900 000 001 cliente · 002 profesional aprobado · 003 profesional nuevo · 009 revisora · 008 admin.
+Cuentas demo **locales**: app por correo (`cliente@`, `profesional@`, `revisora@`, `admin@cerquita.test`; el código llega al buzón local `http://127.0.0.1:54324`, Inbucket) · panel por celular con código `123456`: +51 900 000 001 cliente · 002 profesional aprobado · 003 profesional nuevo · 009 revisora · 008 admin.
 
 ## Reglas de negocio que no se rompen
 1. Dinero siempre en céntimos (`int`). Nunca `float`.
@@ -75,7 +75,7 @@ Detalle y parámetros: `docs/reglas-negocio.md`.
 - Commits pequeños, en inglés, con prefijo convencional (`feat:`, `fix:`, `docs:`…).
 
 ## Entorno de sesión en la nube (para no redescubrirlo)
-- Docker no arranca solo: iniciar `dockerd` y luego `npx supabase@3 start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta`.
+- Docker no arranca solo: iniciar `dockerd`, luego `npx supabase@3 start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta` y crear el buzón Inbucket (`docker run -d --name supabase_inbucket_cerquita --network supabase_network_cerquita -e INBUCKET_SMTP_ADDR=0.0.0.0:1025 -p 127.0.0.1:54324:9000 inbucket/inbucket:stable`): la imagen de mailpit no se descarga aquí.
 - Comandos locales de Expo: anteponer `EXPO_OFFLINE=1`.
 - La red solo permite los hosts del entorno y no hay Postgres directo (5432): en producción el SQL se aplica por la API de administración de Supabase (ver `docs/produccion.md`).
 - Los procesos en segundo plano mueren a las 2 horas.

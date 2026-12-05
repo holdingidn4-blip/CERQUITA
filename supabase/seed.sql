@@ -20,6 +20,12 @@ update auth.users set
   email_change_token_current = '', phone_change = '', phone_change_token = '', reauthentication_token = ''
 where id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', '99999999-9999-9999-9999-999999999999', '88888888-8888-8888-8888-888888888888');
 
+-- Correo de prueba para entrar a la app (código por correo; en local lo lee Mailpit).
+update auth.users set email = 'cliente@cerquita.test', email_confirmed_at = now() where id = '11111111-1111-1111-1111-111111111111';
+update auth.users set email = 'profesional@cerquita.test', email_confirmed_at = now() where id = '22222222-2222-2222-2222-222222222222';
+update auth.users set email = 'revisora@cerquita.test', email_confirmed_at = now() where id = '99999999-9999-9999-9999-999999999999';
+update auth.users set email = 'admin@cerquita.test', email_confirmed_at = now() where id = '88888888-8888-8888-8888-888888888888';
+
 update public.profiles set full_name = 'Carla Cliente' where id = '11111111-1111-1111-1111-111111111111';
 update public.profiles set full_name = 'Pedro Gasfitero', active_role = 'pro' where id = '22222222-2222-2222-2222-222222222222';
 update public.profiles set full_name = 'Rita Revisora' where id = '99999999-9999-9999-9999-999999999999';

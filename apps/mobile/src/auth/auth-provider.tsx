@@ -16,6 +16,8 @@ import { supabase } from '@/lib/supabase';
 export type Account = {
   id: string;
   phone: string | null;
+  /** Correo con que ingresa (código por correo o Google). */
+  email: string | null;
   fullName: string | null;
   activeRole: Role;
   avatarUrl: string | null;
@@ -39,9 +41,11 @@ async function fetchAccount(): Promise<Account | null> {
   const { data, error } = await supabase.rpc('my_account');
   const row = data?.[0];
   if (error || !row) return null;
+  const { data: auth } = await supabase.auth.getSession();
   return {
     id: row.id,
     phone: row.phone,
+    email: auth.session?.user.email ?? null,
     fullName: row.full_name,
     activeRole: row.active_role,
     avatarUrl: row.avatar_url,

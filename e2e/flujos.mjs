@@ -56,14 +56,41 @@ async function adminLogin(page, phone) {
   await page.click('button:has-text("Ingresar")');
 }
 
-async function mobileLogin(page, phone, role) {
+// Correo local (Inbucket): la app envía el código por correo y la prueba lo lee del buzón.
+const MAIL = process.env.MAIL_URL ?? 'http://127.0.0.1:54324';
+const mailbox = (email) => email.split('@')[0];
+async function mailCount(email) {
+  const res = await fetch(`${MAIL}/api/v1/mailbox/${mailbox(email)}`);
+  return res.ok ? (await res.json()).length : 0;
+}
+async function emailCode(email, before) {
+  for (let i = 0; i < 60; i++) {
+    const res = await fetch(`${MAIL}/api/v1/mailbox/${mailbox(email)}`);
+    const list = res.ok ? await res.json() : [];
+    if (list.length > before) {
+      const last = list[list.length - 1];
+      const msg = await (await fetch(`${MAIL}/api/v1/mailbox/${mailbox(email)}/${last.id}`)).json();
+      const code = /\b(\d{6})\b/.exec(msg.body?.text ?? '')?.[1];
+      if (code) return code;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`No llegó el código a ${email}`);
+}
+
+/** Ingreso por correo: `login` entra a una cuenta existente; `signup` crea o entra con el modo elegido. */
+async function mobileLogin(page, email, role, mode = 'signup') {
   await page.goto(`${MOBILE}/`, { waitUntil: 'networkidle' });
-  await page.waitForSelector('text=Recibir código por SMS');
-  await page.fill('input[placeholder="9XX XXX XXX"]', phone);
-  await page.click(`text=${role}`);
-  await page.click('text=Recibir código por SMS');
-  await page.waitForSelector('text=Código que te enviamos');
-  await page.fill('input[autocomplete=sms-otp]', OTP);
+  await page.waitForSelector('[data-testid=email]');
+  if (mode === 'login') await page.click('[role=tab]:has-text("Iniciar sesión")');
+  else await page.click(`text=${role}`);
+  await page.fill('[data-testid=email]', email);
+  const before = await mailCount(email);
+  await page.click(
+    `text=${mode === 'login' ? 'Recibir código por correo' : 'Crear cuenta con mi correo'}`,
+  );
+  await page.waitForSelector('text=Código que enviamos');
+  await page.fill('input[autocomplete=sms-otp]', await emailCode(email, before));
   await page.click('text=Ingresar');
 }
 
@@ -115,7 +142,6 @@ try {
     'robots.txt indexa solo el sitio público',
   );
   await adminLogin(outsider, '900 000 002');
-  const pedroCodeAt = Date.now();
   await outsider.waitForURL('**/no-autorizado');
   ok('profesional sin rol de soporte → /no-autorizado');
 
@@ -145,25 +171,29 @@ try {
   // ─────────────── Fase 3 · App: ingreso, modos y sesión ───────────────
   const client = await phonePage();
   await client.goto(`${MOBILE}/`, { waitUntil: 'networkidle' });
-  await client.waitForSelector('text=Recibir código por SMS');
+  await client.waitForSelector('[data-testid=email]');
   check(client.url().endsWith('/ingreso'), 'app sin sesión → /ingreso');
-  await client.fill('input[placeholder="9XX XXX XXX"]', '8123');
+  await client.fill('[data-testid=email]', 'carla@gmail');
   check(
-    (await client.isVisible('text=Los celulares en Perú empiezan con 9.')) &&
+    (await client.isVisible('text=Usa el correo que revisas en tu celular.')) &&
       (await client
-        .getByRole('button', { name: 'Recibir código por SMS', exact: true })
+        .getByRole('button', { name: 'Crear cuenta con mi correo', exact: true })
         .isDisabled()),
-    'valida el celular en vivo: el botón se activa solo con un número válido',
+    'valida el correo en vivo: el botón se activa solo con un correo válido',
   );
-  await client.fill('input[placeholder="9XX XXX XXX"]', '900000001');
-  check(
-    (await client.inputValue('input[placeholder="9XX XXX XXX"]')) === '900 000 001',
-    'el celular se formatea solo (9XX XXX XXX)',
-  );
+  await client.click('[role=tab]:has-text("Iniciar sesión")');
+  await client.fill('[data-testid=email]', 'nadie@cerquita.test');
+  await client.click('text=Recibir código por correo');
+  await client.waitForSelector('text=Este correo no tiene cuenta');
+  ok('"Iniciar sesión" no crea cuentas: avisa y ofrece crearla');
+  await client.click('[role=tab]:has-text("Crear cuenta")');
   await client.click('text=Ofrezco mis servicios');
-  await client.click('text=Recibir código por SMS');
-  await client.waitForSelector('text=Código que te enviamos');
-  check(await client.isVisible('text=+51 9** *** 001'), 'muestra el número enmascarado');
+  await client.fill('[data-testid=email]', ' Cliente@Cerquita.TEST ');
+  const firstCode = await mailCount('cliente@cerquita.test');
+  await client.click('text=Crear cuenta con mi correo');
+  await client.waitForSelector('text=Código que enviamos');
+  check(await client.isVisible('text=cl•••@cerquita.test'), 'muestra el correo enmascarado');
+  await emailCode('cliente@cerquita.test', firstCode);
   await client.fill('input[autocomplete=sms-otp]', '000000');
   await client.click('text=Ingresar');
   await client.waitForSelector('text=El código venció');
@@ -176,16 +206,20 @@ try {
   await client.waitForSelector(
     'text=Escribiste mal el código 3 veces. Por seguridad, pide un código nuevo.',
   );
-  await client.fill('input[autocomplete=sms-otp]', OTP);
+  await client.fill('input[autocomplete=sms-otp]', '123456');
   check(
     await client.getByRole('button', { name: 'Ingresar', exact: true }).isDisabled(),
     'tras 3 códigos equivocados hay que pedir uno nuevo',
   );
   await client.waitForSelector('text=Reenviar código', { timeout: 70000 });
+  const resent = await mailCount('cliente@cerquita.test');
   await client.click('text=Reenviar código');
   // El reenvío terminó cuando vuelve la cuenta regresiva (antes la prueba escribía en paralelo).
   await client.waitForSelector('text=/Reenviar en \\d+ s/');
-  await client.fill('input[autocomplete=sms-otp]', OTP);
+  await client.fill(
+    'input[autocomplete=sms-otp]',
+    await emailCode('cliente@cerquita.test', resent),
+  );
   await client.click('text=Ingresar');
   await client.waitForURL('**/registro');
   ok('"Ofrezco mis servicios" sin oficios → registro');
@@ -208,7 +242,7 @@ try {
     throw new Error(`Esperaba ${expected} en: ${query} (hay ${sql(query)})`);
   };
   const next = (label = 'Seguir') => pro.getByRole('button', { name: label, exact: true }).click();
-  await mobileLogin(pro, '900000003', 'Ofrezco mis servicios');
+  await mobileLogin(pro, 'nuevo@cerquita.test', 'Ofrezco mis servicios');
   await pro.waitForURL('**/registro');
   await pro.waitForSelector('text=Paso 1 de 6 · Tus datos y DNI');
   ok('pro nuevo empieza el registro en el paso 1 de 6');
@@ -226,7 +260,7 @@ try {
   await pro.fill('[aria-label="Año de nacimiento"]', '1990');
   await next('Guardar y seguir');
   await pro.waitForSelector('text=Falta tomar las fotos de tu DNI y tu selfie');
-  const proId = sql("select id from public.profiles where phone = '51900000003'");
+  const proId = sql("select id from auth.users where email = 'nuevo@cerquita.test'");
   check(
     sql(
       `select dni_number || '|' || birth_date from public.pro_identity where pro_id = '${proId}'`,
@@ -752,7 +786,7 @@ try {
     ) === '5|yape',
     'con 5 estrellas y medio de pago Yape',
   );
-  const luisId = sql("select id from public.profiles where phone = '51900000003'");
+  const luisId = sql("select id from auth.users where email = 'nuevo@cerquita.test'");
   check(
     sql(
       `select amount_cents from public.wallet_entries where idempotency_key = 'job:${jobId}:commission'`,
@@ -909,9 +943,8 @@ try {
     .click();
   await client.waitForURL(`**/servicio/${job2}`);
   const pedro = await phonePage();
-  // El número de Pedro ya pidió un código al inicio (panel): el servidor exige 60 s entre códigos.
-  await pedro.waitForTimeout(Math.max(0, 62000 - (Date.now() - pedroCodeAt)));
-  await mobileLogin(pedro, '900000002', 'Ofrezco mis servicios');
+  await mobileLogin(pedro, 'profesional@cerquita.test', 'Ofrezco mis servicios', 'login');
+  ok('"Iniciar sesión" entra a la cuenta existente y respeta su modo (profesional)');
   await pedro.waitForURL('**/solicitudes');
   await pedro.goto(`${MOBILE}/trabajo/${job2}`, { waitUntil: 'networkidle' });
   await pedro.getByRole('button', { name: 'Ir al domicilio', exact: true }).click();
@@ -1606,8 +1639,10 @@ try {
     'elimina su cuenta desde la app y el perfil queda anonimizado',
   );
   check(
-    sql(`select coalesce(phone, '') from auth.users where id = '${carlaId}'`) === '',
-    'la cuenta de acceso queda sin teléfono',
+    sql(
+      `select coalesce(phone, '') || coalesce(email, '') || (select count(*) from auth.identities where user_id = '${carlaId}')::text from auth.users where id = '${carlaId}'`,
+    ) === '0',
+    'la cuenta de acceso queda sin teléfono, sin correo y sin identidad de Google',
   );
   check(
     sql(`select count(*) from public.trusted_contacts where user_id = '${carlaId}'`) === '0',

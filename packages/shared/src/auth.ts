@@ -76,3 +76,22 @@ export function initials(name: string | null | undefined): string {
   const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
   return (first + last).toUpperCase();
 }
+
+/** Correo en minúsculas y sin espacios (como lo guarda Supabase). */
+export function normalizeEmail(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+/** Mismo criterio que hook_before_user_created: usuario@dominio.tld, hasta 254 letras. */
+export function isValidEmail(raw: string): boolean {
+  const email = normalizeEmail(raw);
+  return email.length <= 254 && /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email);
+}
+
+/** "carla.ramos@gmail.com" → "ca•••@gmail.com" (para mostrar a quién se envió el código). */
+export function maskEmail(raw: string | null | undefined): string {
+  const email = normalizeEmail(raw ?? '');
+  const at = email.indexOf('@');
+  if (at < 1) return '';
+  return `${email.slice(0, Math.min(2, at))}•••${email.slice(at)}`;
+}

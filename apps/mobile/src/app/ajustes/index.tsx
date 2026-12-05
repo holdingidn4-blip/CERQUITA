@@ -1,4 +1,4 @@
-import { homeRouteFor, initials, maskPhone, type Role } from '@cerquita/shared';
+import { homeRouteFor, initials, maskEmail, maskPhone, type Role } from '@cerquita/shared';
 import { Link, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
@@ -88,7 +88,9 @@ export default function Ajustes() {
           </View>
           <View style={styles.flex}>
             <Text style={styles.name}>{name}</Text>
-            <Text style={styles.secondary}>{maskPhone(account?.phone)}</Text>
+            <Text style={styles.secondary}>
+              {account?.email ? maskEmail(account.email) : maskPhone(account?.phone)}
+            </Text>
           </View>
         </View>
 

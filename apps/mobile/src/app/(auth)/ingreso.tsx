@@ -1,9 +1,9 @@
 import {
-  formatPeruMobileInput,
   homeRouteFor,
+  isValidEmail,
   isValidOtp,
-  maskPhone,
-  normalizePeruMobile,
+  maskEmail,
+  normalizeEmail,
   OTP_LENGTH,
   OTP_RESEND_SECONDS,
   type Role,
@@ -14,6 +14,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -21,8 +22,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
-import { useAuth } from '@/auth/auth-provider';
+import { useAuth, type Account } from '@/auth/auth-provider';
+import { googleEnabled, signInWithGoogle } from '@/auth/google';
 import { Button } from '@/components/button';
 import {
   GradientBackground,
@@ -40,6 +43,30 @@ import { colors, fonts, radii, spacing } from '@/theme';
 /** Tras estos códigos equivocados seguidos se exige pedir uno nuevo (Supabase además limita por IP). */
 const MAX_WRONG_CODES = 3;
 
+/** Logo de Google para el botón (colores oficiales, como indica Google para "Continuar con Google"). */
+function GoogleMark() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 48 48" accessibilityElementsHidden>
+      <Path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <Path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <Path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <Path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </Svg>
+  );
+}
+
 export default function Ingreso() {
   const { session, account, refreshAccount, setActiveRole } = useAuth();
   // Solo al abrir la pantalla: si ya hay sesión, no se muestra el ingreso.
@@ -47,12 +74,15 @@ export default function Ingreso() {
   const [alreadyIn] = useState(() =>
     session && account ? homeRouteFor(account.activeRole, account.hasProTrades) : null,
   );
-  const [step, setStep] = useState<'phone' | 'code'>('phone');
-  const [rawPhone, setRawPhone] = useState('');
+  // "Crear cuenta" (por defecto) o "Iniciar sesión" para quien ya tiene cuenta con ese correo.
+  const [mode, setMode] = useState<'signup' | 'login'>('signup');
+  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [rawEmail, setRawEmail] = useState('');
   const [role, setRole] = useState<Role>('client');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [google, setGoogle] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   // Códigos equivocados seguidos: al tercero se pide un código nuevo.
   const [wrongCodes, setWrongCodes] = useState(0);
@@ -60,8 +90,18 @@ export default function Ingreso() {
   const [done, setDone] = useState(false);
   const codeInput = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const phoneInput = formatPeruMobileInput(rawPhone);
-  const phone = normalizePeruMobile(phoneInput.digits);
+  const email = normalizeEmail(rawEmail);
+  const emailOk = isValidEmail(email);
+
+  useEffect(() => {
+    let active = true;
+    googleEnabled().then((on) => {
+      if (active) setGoogle(on);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -69,16 +109,40 @@ export default function Ingreso() {
     return () => clearTimeout(id);
   }, [resendIn]);
 
+  /** Después de entrar: modo de la cuenta, nombre de Google si no tiene y pantalla de inicio. */
+  async function finishSignIn() {
+    setDone(true);
+    const current = await refreshAccount();
+    // Al iniciar sesión se respeta el modo que ya tiene la cuenta; al crearla, se usa el que eligió.
+    let next: Account | null = current;
+    if (mode === 'signup' && current?.activeRole !== role) next = await setActiveRole(role);
+    const { data } = await supabase.auth.getUser();
+    const googleName = data.user?.user_metadata?.full_name as string | undefined;
+    if (googleName && !current?.fullName && data.user) {
+      await supabase
+        .from('profiles')
+        .update({ full_name: googleName.slice(0, 120) })
+        .eq('id', data.user.id);
+    }
+    await new Promise((r) => setTimeout(r, 350));
+    const finalRole = mode === 'signup' ? role : (next?.activeRole ?? role);
+    router.replace(homeRouteFor(finalRole, next?.hasProTrades ?? false));
+  }
+
   async function sendCode() {
-    if (!phone) {
-      setError('Escribe un celular de 9 dígitos que empiece con 9.');
+    if (!emailOk) {
+      setError('Escribe un correo válido, por ejemplo tucorreo@gmail.com.');
       return;
     }
     setBusy(true);
     setError(null);
     // Se limpia al pedir, no al responder: lo que escriba mientras llega la respuesta no se borra.
     setCode('');
-    const { error: otpError } = await supabase.auth.signInWithOtp({ phone });
+    const { error: otpError } = await supabase.auth.signInWithOtp({
+      email,
+      // Iniciar sesión nunca crea cuentas: si el correo no tiene cuenta, se avisa y se ofrece crearla.
+      options: { shouldCreateUser: mode === 'signup' },
+    });
     setBusy(false);
     if (otpError) {
       setError(authErrorMessage(otpError));
@@ -91,16 +155,16 @@ export default function Ingreso() {
   }
 
   async function verify() {
-    if (!phone || !isValidOtp(code)) {
+    if (!emailOk || !isValidOtp(code)) {
       setError(`Escribe los ${OTP_LENGTH} dígitos del código.`);
       return;
     }
     setBusy(true);
     setError(null);
     const { error: verifyError } = await supabase.auth.verifyOtp({
-      phone,
+      email,
       token: code,
-      type: 'sms',
+      type: 'email',
     });
     if (verifyError) {
       setBusy(false);
@@ -115,13 +179,28 @@ export default function Ingreso() {
       return;
     }
     try {
-      setDone(true);
-      const current = await refreshAccount();
-      const account = current?.activeRole === role ? current : await setActiveRole(role);
-      await new Promise((r) => setTimeout(r, 350));
-      router.replace(homeRouteFor(role, account?.hasProTrades ?? false));
+      await finishSignIn();
     } catch {
       setError('Ingresaste, pero no pudimos guardar tu modo. Cámbialo en Cuenta y privacidad.');
+      router.replace('/ajustes');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function continueWithGoogle() {
+    setBusy(true);
+    setError(null);
+    const result = await signInWithGoogle();
+    if (result !== 'ok') {
+      setBusy(false);
+      if (result === 'error')
+        setError('No pudimos entrar con Google. Intenta de nuevo o usa tu correo.');
+      return;
+    }
+    try {
+      await finishSignIn();
+    } catch {
       router.replace('/ajustes');
     } finally {
       setBusy(false);
@@ -145,7 +224,7 @@ export default function Ingreso() {
             </Text>
             <RotatingMessage />
           </View>
-          {step === 'phone' && <ProsRadar />}
+          {step === 'email' && mode === 'signup' && <ProsRadar />}
 
           {!isSupabaseConfigured && (
             <Text style={styles.warning}>
@@ -153,42 +232,89 @@ export default function Ingreso() {
             </Text>
           )}
 
-          {step === 'phone' ? (
+          {step === 'email' ? (
             <View style={styles.form}>
-              <RoleSwitch value={role} onChange={setRole} />
-              <View style={styles.field}>
-                <Text style={styles.label} nativeID="phone-label">
-                  Número de celular
-                </Text>
-                <View style={styles.phoneRow}>
-                  <View style={styles.prefix}>
-                    <Text style={styles.prefixText}>+51</Text>
-                  </View>
-                  <TextInput
-                    accessibilityLabelledBy="phone-label"
-                    style={[styles.input, phoneInput.valid && styles.inputOk]}
-                    value={phoneInput.display}
-                    onChangeText={(text) => {
-                      setRawPhone(formatPeruMobileInput(text).digits);
+              <View style={styles.modeSwitch} accessibilityRole="tablist">
+                {(
+                  [
+                    ['signup', 'Crear cuenta'],
+                    ['login', 'Iniciar sesión'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: mode === value }}
+                    onPress={() => {
+                      setMode(value);
                       setError(null);
                     }}
-                    placeholder="9XX XXX XXX"
-                    placeholderTextColor={colors.textSecondary}
-                    keyboardType="phone-pad"
-                    textContentType="telephoneNumber"
-                    autoComplete="tel"
-                    maxLength={11}
-                    returnKeyType="done"
-                    onSubmitEditing={sendCode}
-                  />
-                </View>
+                    style={[styles.modeTab, mode === value && styles.modeTabOn]}
+                  >
+                    <Text style={[styles.modeText, mode === value && styles.modeTextOn]}>
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              {mode === 'signup' ? (
+                <RoleSwitch value={role} onChange={setRole} />
+              ) : (
+                <Text style={styles.hint}>
+                  Entra con el correo o la cuenta de Google con que te registraste.
+                </Text>
+              )}
+              {google && (
+                <>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={continueWithGoogle}
+                    disabled={busy}
+                    style={({ pressed }) => [styles.google, pressed && styles.pressed]}
+                    testID="google"
+                  >
+                    <GoogleMark />
+                    <Text style={styles.googleText}>Continuar con Google</Text>
+                  </Pressable>
+                  <View style={styles.divider} accessibilityElementsHidden>
+                    <View style={styles.line} />
+                    <Text style={styles.dividerText}>o con tu correo</Text>
+                    <View style={styles.line} />
+                  </View>
+                </>
+              )}
+              <View style={styles.field}>
+                <Text style={styles.label} nativeID="email-label">
+                  Correo electrónico
+                </Text>
+                <TextInput
+                  accessibilityLabelledBy="email-label"
+                  accessibilityLabel="Correo electrónico"
+                  style={[styles.input, emailOk && styles.inputOk]}
+                  value={rawEmail}
+                  onChangeText={(text) => {
+                    setRawEmail(text);
+                    setError(null);
+                  }}
+                  placeholder="tucorreo@gmail.com"
+                  placeholderTextColor={colors.textSecondary}
+                  keyboardType="email-address"
+                  textContentType="emailAddress"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  maxLength={254}
+                  returnKeyType="done"
+                  onSubmitEditing={sendCode}
+                  testID="email"
+                />
                 <Text
-                  style={[styles.hint, phoneInput.valid && styles.hintOk]}
+                  style={[styles.hint, emailOk && styles.hintOk]}
                   accessibilityLiveRegion="polite"
                 >
-                  {phoneInput.valid
-                    ? '✓ Número válido. Te enviaremos un código por SMS.'
-                    : (phoneInput.hint ?? 'Te enviaremos un código por SMS para entrar.')}
+                  {emailOk
+                    ? '✓ Te enviaremos un código de 6 dígitos a este correo.'
+                    : 'Usa el correo que revisas en tu celular.'}
                 </Text>
               </View>
             </View>
@@ -196,7 +322,7 @@ export default function Ingreso() {
             <View style={styles.form}>
               <View style={styles.field}>
                 <Text style={styles.label} nativeID="code-label">
-                  Código que te enviamos al {maskPhone(phone)}
+                  Código que enviamos a {maskEmail(email)}
                 </Text>
                 {done ? (
                   <SuccessCheck />
@@ -212,6 +338,9 @@ export default function Ingreso() {
                     inputRef={codeInput}
                   />
                 )}
+                <Text style={styles.hint}>
+                  ¿No te llegó? Revisa Spam o Promociones antes de pedir otro.
+                </Text>
               </View>
               <View style={styles.inlineActions}>
                 <Button
@@ -222,10 +351,10 @@ export default function Ingreso() {
                 />
                 <Button
                   variant="ghost"
-                  label="Cambiar número"
+                  label="Cambiar correo"
                   disabled={busy}
                   onPress={() => {
-                    setStep('phone');
+                    setStep('email');
                     setError(null);
                   }}
                 />
@@ -240,11 +369,13 @@ export default function Ingreso() {
           )}
 
           <View style={styles.footer}>
-            {step === 'phone' ? (
+            {step === 'email' ? (
               <Button
-                label="Recibir código por SMS"
+                label={
+                  mode === 'signup' ? 'Crear cuenta con mi correo' : 'Recibir código por correo'
+                }
                 loading={busy}
-                disabled={!phoneInput.valid}
+                disabled={!emailOk}
                 onPress={sendCode}
               />
             ) : (
@@ -294,6 +425,24 @@ const styles = StyleSheet.create({
   },
   header: { gap: 10 },
   tagline: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: colors.text },
+  modeSwitch: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  modeTab: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modeTabOn: { backgroundColor: colors.primary },
+  modeText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
+  modeTextOn: { color: colors.onPrimary },
   warning: {
     fontFamily: fonts.body,
     fontSize: 13,
@@ -305,20 +454,23 @@ const styles = StyleSheet.create({
   form: { gap: 14 },
   field: { gap: 6 },
   label: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.text },
-  phoneRow: { flexDirection: 'row', gap: 8 },
-  prefix: {
-    width: 64,
-    height: 52,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
+  google: {
+    minHeight: 52,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 12,
+    borderRadius: radii.md,
+    borderWidth: 1.5,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
   },
-  prefixText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
+  googleText: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
+  pressed: { opacity: 0.85 },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  line: { flex: 1, height: 1, backgroundColor: colors.border },
+  dividerText: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
   input: {
-    flex: 1,
     minWidth: 0,
     height: 52,
     paddingHorizontal: 14,

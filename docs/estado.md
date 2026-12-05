@@ -1,23 +1,21 @@
 # Cerquita · Estado
 
-Actualizado: 2026-11-29. Se **reescribe** en cada fase (máx. 100 líneas, sin historial; el historial está en git y `docs/progreso.md`).
+Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin historial; el historial está en git y `docs/progreso.md`).
 
 ## Plan de lanzamiento (F1–F8) y correcciones de la prueba en teléfono
-- **Fase actual:** `cerquita-prompt-correcciones`. Secciones 0 a 5 hechas en código, con pruebas y revisión de capturas; **ninguna probada aún en el teléfono** (no hay carpeta de la laptop compartida por Remote Control). Sección 8 (Google Play) avanzada hasta antes de publicar.
-- **Último paso terminado (sección 5 y parte de la 8):**
-  - Landing nueva `/inicio`: héroe con radar animado (solo CSS, respeta "reducir movimiento"), 3 pasos, 9 oficios con íconos, confianza, profesionales, preguntas y descarga. Lighthouse móvil 97/100/100/100.
-  - `/terminos` y `/privacidad` publicadas (versión del piloto, en revisión legal), `robots.txt` y `sitemap.xml`; menú del panel por áreas (Operación, Verificación, Finanzas, Sistema).
-  - Política de Google Play: el permiso de ubicación en segundo plano ahora se pide solo después del aviso destacado (antes, "En línea" lo pedía directo); textos del permiso corregidos.
-  - La app abría `example.com` en Términos y Privacidad: ahora abre las páginas publicadas. Radar del ingreso a 14 px, sin fundido.
-  - Revisión con capturas de la ficha: se quitaron las promesas sin definir ("Seguro Cerquita", "Garantía 30 días"), "Nuevo · Nuevo" en ofertas y textos cruzados del radar en 360 px.
-  - CI fallaba a veces en el e2e: al reenviar el código, la app borraba lo que se escribía mientras llegaba la respuesta (afectaba también a usuarios). Corregido.
-  - `docs/google-play.md`: ficha, seguridad de los datos, declaraciones de permisos y prueba cerrada; ícono 512 y gráfico destacado en `docs/capturas/play/`.
-- **Siguiente paso exacto:** listos el APK `pilot` `a63fc67f` (versionCode 11) y el AAB `fca6e2af` (versionCode 10), commit `49b8087`; el AAB final se recompila al subirlo a Play (suma la corrección del reenvío del código). Cuando el dueño comparta la carpeta de su laptop (Claude → Ajustes → Claude Code → Remote Control) y conecte el teléfono por USB: `adb install`, `adb logcat` de cámara y micrófono, probar las secciones 1–5, grabar el video del permiso de ubicación y capturar el error 5 de F7.
+- **Fase actual:** pedido del dueño del 05/12: áreas separadas (cliente, profesional, administración con CRM), ingreso con correo o Google, mejor marca e interacción, y APK final. Nada de esto probado aún en un teléfono físico.
+- **Último paso terminado (ingreso con correo y Google):**
+  - La app entra con un **código de 6 dígitos al correo** o con **Google**; pestañas "Crear cuenta" e "Iniciar sesión" separadas ("Iniciar sesión" no crea cuentas: avisa "Este correo no tiene cuenta"). Sin SMS en la app; el panel sigue con el celular del personal.
+  - El botón de Google aparece solo si está activado en Supabase (se lee de `/auth/v1/settings`, sin otro APK). Regreso por `cerquita://auth/callback`.
+  - Hook: acepta correo válido o celular peruano. Eliminar cuenta ahora borra también el correo y la identidad de Google (antes quedaba el correo). Migración `20261205074947` aplicada en producción y verificada.
+  - Plantilla de correo en español (`supabase/templates/magic_link.html`), igual para cuentas nuevas y existentes. Privacidad, ficha de Play y Data safety actualizadas (correo en vez de teléfono).
+- **Siguiente paso exacto:** área administrativa con CRM dentro de la app (roadmap, correcciones 8), luego marca y colores (9) y APK/AAB final (10).
+- **Para que el ingreso por correo funcione en producción (dueño):** SMTP propio, plantillas *Magic Link* y *Confirm signup* con `{{ .Token }}`, `cerquita://auth/callback` en Redirect URLs y, si quiere Google, el cliente OAuth (`docs/servicios-externos.md` §6). Sin SMTP, Supabase solo envía a los miembros del equipo.
 - Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción.
 
 ## Implementado
-- Monorepo pnpm: app Expo (`apps/mobile`), panel Next.js (`apps/admin`), lógica compartida (`packages/shared`), Supabase (34 migraciones).
-- Ingreso por SMS (OTP), modo Cliente/Profesional, hook que solo admite +51 9XXXXXXXX, roles de soporte.
+- Monorepo pnpm: app Expo (`apps/mobile`), panel Next.js (`apps/admin`), lógica compartida (`packages/shared`), Supabase (35 migraciones).
+- Ingreso en la app por código al correo o Google (Crear cuenta / Iniciar sesión), modo Cliente/Profesional, hook (correo válido o +51 9XXXXXXXX), roles de soporte; panel por SMS del personal.
 - Registro del pro y verificación por oficio (9 oficios, 4 categorías, requisitos por categoría, cola y revisión en el panel).
 - Pedidos: tarifario sin regateo, fotos, video (15 s, 48 h), visita de diagnóstico S/ 20, programación y recordatorio 60 min antes.
 - Matching en el servidor (oficio aprobado, en línea, radio, sin pausa/bloqueo); lista negra de direcciones.
@@ -34,16 +32,16 @@ Actualizado: 2026-11-29. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Seguridad (F1):** panel sin `service_role`; `anon` no ejecuta funciones; 59 RPC con validación interna; teléfono entre partes retirado; políticas por acción e índices en todas las claves foráneas.
 
 ## Desplegado (producción del piloto)
-- **Backend:** Supabase `cerquita` (`dknxuxrylnncbdzjqagh`, São Paulo, plan gratis). 34 migraciones aplicadas y verificadas (mismas huellas que en local), seed de Huancayo, 46 tablas, todas con RLS, 6 tareas cron.
-- **Auth:** Phone con Twilio trial (solo números verificados) + números de prueba con OTP fijo.
+- **Backend:** Supabase `cerquita` (`dknxuxrylnncbdzjqagh`, São Paulo, plan gratis). 35 migraciones aplicadas y verificadas (mismas huellas que en local), seed de Huancayo, 46 tablas, todas con RLS, 6 tareas cron.
+- **Auth:** correo con el servicio de prueba de Supabase (solo envía al equipo) hasta que el dueño cargue SMTP; Google apagado; Phone con Twilio trial para el panel.
 - **Notificaciones:** Edge Function `send-push` (secreto en Vault) y cron cada minuto; el código de FCM está listo y se activa con `google-services.json` + la llave FCM V1 en EAS (pasos en `docs/servicios-externos.md`).
 - **APK:** EAS perfil `pilot`, build `73ef40fc` (versionCode 12, commit `c954f82`, llave privada de EAS; enlace en `docs/produccion.md`). Quien tenga un APK de CI (llave de depuración) debe desinstalarlo antes.
 - **Panel:** https://cerquita-nine.vercel.app (Vercel, rama `main`). Sin sesión → `/login`. Públicas: `/inicio`, `/terminos`, `/privacidad`.
 - **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `fca6e2af` (versionCode 10), llave en EAS.
 
 ## Pruebas (última corrida)
-- Local (2026-11-29, base reseteada): pgTAP 700 (21 suites), e2e 207 pasos (landing, términos, privacidad, robots.txt y menú por áreas), unitarias 242, revisión de 78 pantallas claro/oscuro con 0 observaciones, Lighthouse móvil `/inicio` 97/100/100/100, `/terminos` 99/100/100/100, `/privacidad` 97/100/100/100, formato + lint + tipos. Todo en verde.
-- Producción: catálogo `20261125010403` verificado (huellas iguales, `anon` 0 funciones, 0 tablas sin RLS); F1 revertido: borrar cuenta → documentos 0 y perfil anonimizado.
+- Local (2026-12-05, base reseteada, "Confirm email" activo como en producción): pgTAP 710 (22 suites), e2e 208 pasos (ingreso por correo con código leído del buzón local, Crear cuenta/Iniciar sesión, borrar cuenta sin correo), unitarias 245. Anterior (11-29): revisión de 78 pantallas claro/oscuro con 0 observaciones, Lighthouse móvil `/inicio` 97/100/100/100, `/terminos` 99/100/100/100, `/privacidad` 97/100/100/100, formato + lint + tipos. Todo en verde.
+- Producción: `20261205074947` verificada (correo aceptado, celular extranjero rechazado, borrar cuenta quita la identidad de Google); catálogo `20261125010403` verificado (huellas iguales, `anon` 0 funciones, 0 tablas sin RLS); F1 revertido: borrar cuenta → documentos 0 y perfil anonimizado.
 - **No probado todavía:** ingreso real con números de prueba, cámara, GPS en segundo plano, push y flujo completo en teléfonos físicos.
 
 ## Avance técnico del piloto (A)
@@ -62,7 +60,7 @@ Regla: "verificado" solo si se recorrió en celular o en el panel. Código, pgTA
 | Panel: supervisión, capacitaciones con QR y lista negra de personas | medio | Verificado | e2e Fase 10 (186 pasos) |
 | Panel: catálogo de trabajos y trabajos de riesgo aprobados aparte | medio | Verificado | e2e sección 4 |
 | Panel en producción con ingreso real | alto | Sin verificar | Solo `/login`; falta primer admin |
-| App: ingreso por SMS y modo Cliente/Profesional | alto | Sin verificar | e2e en export web |
+| App: ingreso por correo/Google y modo Cliente/Profesional | alto | Sin verificar | e2e en export web; correo real y Google sin probar (falta SMTP y cliente OAuth) |
 | App: registro del profesional en 6 pasos (DNI +18, especialidades, video) | alto | Sin verificar | e2e en export web; cámara y video reales no probados |
 | App: publicar pedido | alto | Sin verificar | e2e en export web |
 | App: catálogo con buscador, otro trabajo y trabajo en el pedido | alto | Sin verificar | e2e en export web |
@@ -88,7 +86,7 @@ Cálculo: verificado 20/75 = **26,7 %** · implementado sin verificar 52/75 = **
 ## Bloqueos para lanzar (B, sin porcentaje)
 - **Seguridad (dueño):** borrar en Vercel las 13 variables que no se usan (lista en `docs/seguridad.md`); primer admin con un número sin código fijo; decidir si se activa el borrado de archivos huérfanos.
 - **Cuentas (dueño):** Google Play Console (USD 25): desbloquea subir el AAB y la prueba cerrada (12 personas × 14 días si es cuenta personal). Apple Developer (USD 99/año), solo si hay iOS.
-- **Servicios externos (dueño, pasos y precios en `docs/servicios-externos.md`):** Firebase (gratis) y llave FCM V1 en EAS; Twilio pagado (≈ USD 0.25 por SMS a Perú, ~USD 56/mes estimado en el piloto; **punto de parada**); Google Maps (uso gratis en Android, pide cuenta de facturación); datos de Yape/Plin y titular en Parámetros.
+- **Servicios externos (dueño, pasos y precios en `docs/servicios-externos.md`):** Firebase (gratis) y llave FCM V1 en EAS; SMTP propio para los códigos por correo (Gmail gratis o Resend con dominio) y Google OAuth (gratis); Twilio pagado ya no hace falta para la app; Google Maps (uso gratis en Android, pide cuenta de facturación); datos de Yape/Plin y titular en Parámetros.
 - **Legal (dueño + abogado):** revisar términos y privacidad ya publicados (versión del piloto); RUC y registro ANPDP (Ley 29733); Libro de Reclamaciones; definir o retirar "Seguro Cerquita" y "Garantía 30 días" (no se mencionan en las páginas publicadas).
 - **Cupón por falta (dueño):** confirmar monto (S/ 10) y tope mensual (S/ 500) en Panel → Parámetros; lo paga Cerquita como crédito al profesional.
 - **Tarifario (dueño + profesionales):** validar tarifas, visita, catálogo y precios de referencia de Huancayo.

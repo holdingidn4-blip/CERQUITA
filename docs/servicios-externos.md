@@ -85,3 +85,23 @@ Supabase trae Twilio, Twilio Verify, MessageBird, Textlocal y Vonage; cualquier 
 5. Pásame el DSN (no es secreto, pero mejor por un canal privado). Yo lo subo a [expo.dev → Environment variables](https://expo.dev/accounts/holdingidn/projects/cerquita/environment-variables) como `EXPO_PUBLIC_SENTRY_DSN` (Plain text, production) y, si me diste el token, también `SENTRY_ORG`, `SENTRY_PROJECT` y `SENTRY_AUTH_TOKEN` (Secret) para subir los source maps. Luego compilo un APK nuevo.
 
 **Cómo lo probamos:** provoco un error de prueba en un build con el DSN activo y confirmo que aparece en el dashboard de Sentry en menos de un minuto, sin datos personales.
+
+## 6. Ingreso por correo y Google (reemplaza al SMS en la app)
+
+**Estado del código: listo.** La app entra con un **código de 6 dígitos por correo** (Crear cuenta / Iniciar sesión) y muestra **“Continuar con Google”** solo cuando Google está activado en Supabase (no hace falta otro APK). El panel de soporte sigue con el celular del personal. Producción necesita estos 4 pasos, todos en el panel de Supabase del proyecto `dknxuxrylnncbdzjqagh`:
+
+**1. Servidor de correo propio (SMTP), obligatorio.** El correo incluido en Supabase **solo envía a los miembros de tu equipo de Supabase** y tiene un límite de pocos correos por hora ([guía de Supabase](https://supabase.com/docs/guides/auth/auth-smtp)). Sin SMTP propio, los usuarios reales no reciben el código.
+- **Opción A, sin dominio y gratis (para el piloto):** una cuenta de Gmail del negocio con verificación en 2 pasos → [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) → crea una “contraseña de aplicación”. En Supabase → [Authentication → Emails → SMTP Settings](https://supabase.com/dashboard/project/dknxuxrylnncbdzjqagh/auth/smtp): host `smtp.gmail.com`, puerto `465`, usuario = el correo, contraseña = la contraseña de aplicación, remitente “Cerquita”. Gmail pone un tope diario de envíos (no lo confirmé para este caso).
+- **Opción B, con dominio propio (para crecer):** [Resend](https://resend.com/pricing), gratis hasta **100 correos al día y 3 000 al mes**; el plan Pro cuesta USD 20/mes por 50 000. Pide verificar un dominio (por ejemplo `cerquita.pe`), así que primero hay que comprarlo (**punto de parada: pago**).
+- La contraseña o la clave se pegan **solo en Supabase**, nunca en el chat ni en el repositorio.
+
+**2. Plantillas con el código.** En Supabase → [Authentication → Emails → Templates](https://supabase.com/dashboard/project/dknxuxrylnncbdzjqagh/auth/templates), copia el contenido de `supabase/templates/magic_link.html` en **Magic Link** y también en **Confirm signup** (a las cuentas nuevas les llega esta), con el asunto “Tu código de Cerquita”. Lo importante es que quede `{{ .Token }}`: si queda el enlace, la persona recibe un link y no un código. Revisa también **Rate Limits** (correos por hora, el valor inicial es bajo) y deja **Email OTP Expiration** en 3600 s.
+
+**3. Dirección de regreso.** En [Authentication → URL Configuration](https://supabase.com/dashboard/project/dknxuxrylnncbdzjqagh/auth/url-configuration) agrega `cerquita://auth/callback` en *Redirect URLs* (Google vuelve ahí a la app).
+
+**4. Google (opcional, botón “Continuar con Google”).** Gratis.
+1. [console.cloud.google.com](https://console.cloud.google.com) → crea un proyecto “Cerquita” → **Google Auth Platform → Branding**: nombre Cerquita, correo de soporte, dominio `cerquita-nine.vercel.app`, enlaces a `/privacidad` y `/terminos`.
+2. **Clients → Create client** → tipo **Web application** → *Authorized redirect URIs*: `https://dknxuxrylnncbdzjqagh.supabase.co/auth/v1/callback`.
+3. Copia el **Client ID** y el **Client secret** en Supabase → [Authentication → Sign In / Providers → Google](https://supabase.com/dashboard/project/dknxuxrylnncbdzjqagh/auth/providers) y actívalo. El botón aparece solo en la app al volver a abrirla.
+
+**Cómo lo probamos:** con el paso 1 y 2 listos, me avisas y creo una cuenta con un correo tuyo (no uso correos de terceros). Con el paso 4, entras con Google en el APK.
