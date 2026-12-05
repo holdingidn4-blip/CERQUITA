@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { AreaBadge } from '@/components/area-badge';
+
 import { colors, fonts, radii } from '@/theme';
 
 /** Piezas comunes del área de administración (CRM): encabezado, etiquetas, tarjetas y vacíos. */
@@ -48,6 +50,7 @@ export function AdminHeader({
         </Pressable>
       )}
       <View style={styles.flex}>
+        {!back && <AreaBadge area="admin" />}
         <Text style={styles.title} accessibilityRole="header">
           {title}
         </Text>

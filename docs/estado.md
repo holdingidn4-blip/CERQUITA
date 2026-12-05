@@ -4,12 +4,11 @@ Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 
 ## Plan de lanzamiento (F1–F8) y correcciones de la prueba en teléfono
 - **Fase actual:** pedido del dueño del 05/12: áreas separadas (cliente, profesional, administración con CRM), ingreso con correo o Google, mejor marca e interacción, y APK final. Nada de esto probado aún en un teléfono físico.
-- **Último paso terminado (área de administración con CRM dentro de la app):**
-  - El personal (`staff_role` reviewer, support o admin) entra con su correo y cae en su propia área `(admin)`: **Tablero**, **Personas**, **Seguimiento** y **Bandeja**. Clientes y profesionales no pueden abrirla (se les redirige a su inicio).
-  - Tablero: SOS abiertas, consultas sin responder, oficios por verificar, seguimientos para hoy, constancias, pedidos del día, buscando profesional, en curso, pros en línea y personas nuevas; cada número lleva a su lista.
-  - Personas: búsqueda por nombre, correo, celular o id, filtro Clientes/Profesionales; ficha con datos, oficios, pedidos, tickets, comisión pendiente e historial de notas, llamadas y seguimientos (atajos: 2 horas, mañana 9 a. m., 3 días, 1 semana).
-  - Bandeja: SOS (llamar, ver en el mapa, cerrar con nota), consultas (responder y cerrar) y cola de verificación (los documentos se revisan en el panel web, que registra cada vista). Backend: tabla `crm_notes` (solo lectura para el personal, escritura solo por funciones) y 6 RPC con validación interna. Migración `20261205081949` aplicada en producción y verificada (RLS activo, `anon` sin permiso).
-- **Siguiente paso exacto:** marca, colores e interacción (roadmap, correcciones 9) y después APK/AAB final (10).
+- **Último paso terminado (marca, colores e interacción):**
+  - Marca nueva: pin con la casa recortada y ondas de "cerca de ti" sobre el degradado verde. Ícono, ícono adaptable y temático de Android, splash claro (verde) y oscuro (noche con menta), favicon de la app y del panel; todo sale de `scripts/brand-assets.mjs` (fuente en `assets/images/cerquita-mark.svg`).
+  - Tres áreas separadas con su color (contraste AA probado): **Cliente** verde, **Profesional** ámbar, **Administración** violeta. Insignia del área arriba y barra inferior con píldora del color; el cliente ahora tiene la suya: **Inicio · Mis pedidos · Cuenta** (En curso e Historial).
+  - Interacción: vibración suave al tocar botones y pestañas (`expo-haptics`, nuevo módulo nativo: entra en el próximo APK), esqueletos de carga en listas y deslizar para actualizar.
+- **Siguiente paso exacto:** APK (`pilot`) y AAB (`production`) con todo lo anterior (roadmap, correcciones 10).
 - **Para que el ingreso por correo funcione en producción (dueño):** SMTP propio, plantillas *Magic Link* y *Confirm signup* con `{{ .Token }}`, `cerquita://auth/callback` en Redirect URLs y, si quiere Google, el cliente OAuth (`docs/servicios-externos.md` §6). Sin SMTP, Supabase solo envía a los miembros del equipo.
 - Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción.
 
@@ -29,6 +28,7 @@ Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Reputación y capacitaciones (F4):** calificación visible desde 3; niveles Nuevo, Verificado, De confianza y Destacado (trabajos + puntos, cero quejas confirmadas) con prioridad en las ofertas; lista negra de personas con motivo, plazo, DNI y dispositivo (solo hash) y apelación decidida por una persona; primer trabajo supervisado y muestreo en oficios de riesgo con checklist; capacitaciones con código o QR de un solo uso, cuestionario sin respuestas visibles, certificado PDF y puntos inmutables; canje de premios "próximamente".
 - **Diseño (F5):** paleta neutra con acentos vivos (verde en claro, menta neón en oscuro), modo claro y oscuro según el sistema en app, panel y landing; textos ≥ 14 px, botones ≥ 48 px, microanimación corta que respeta "reducir movimiento"; landing pública `/inicio` (mobile first) con llamadas para cliente y profesional, confianza y capacitaciones.
 - **Correcciones (secciones 1–5):** video con permisos uno tras otro, botón a Ajustes y respaldo desde galería; ingreso nuevo (degradado, radar, interruptor Cliente/Profesional, celular con formato, OTP de 6 casillas); app del pro con barra inferior, tarjeta de nivel y pasos de verificación; catálogo de trabajos con riesgo por trabajo; landing nueva, términos y privacidad publicados, menú del panel por áreas.
+- **Marca y áreas:** ícono y splash nuevos; Cliente (verde), Profesional (ámbar) y Administración (violeta) con barra inferior propia; vibración al tocar y esqueletos de carga.
 - **Área de administración en la app:** tablero, personas con ficha y CRM (notas, llamadas, seguimientos), bandeja de SOS, consultas y verificación; separada de las áreas de cliente y profesional.
 - **Seguridad (F1):** panel sin `service_role`; `anon` no ejecuta funciones; 59 RPC con validación interna; teléfono entre partes retirado; políticas por acción e índices en todas las claves foráneas.
 
@@ -41,7 +41,7 @@ Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `fca6e2af` (versionCode 10), llave en EAS.
 
 ## Pruebas (última corrida)
-- Local (2026-12-05, base reseteada, "Confirm email" activo como en producción): pgTAP 735 (23 suites, incluye `crm` 25), e2e 215 pasos (ingreso por correo, área de administración: tablero, responder consulta, buscar persona, seguimiento y hecho, pro redirigido), unitarias 251; formato + lint + tipos en verde. Anterior (11-29): revisión de 78 pantallas claro/oscuro con 0 observaciones, Lighthouse móvil `/inicio` 97/100/100/100, `/terminos` 99/100/100/100, `/privacidad` 97/100/100/100, formato + lint + tipos. Todo en verde.
+- Local (2026-12-05, base reseteada, "Confirm email" activo como en producción): pgTAP 735 (23 suites, incluye `crm` 25), e2e 217 pasos (ingreso por correo, Mis pedidos y Cuenta del cliente, área de administración: tablero, responder consulta, buscar persona, seguimiento y hecho, pro redirigido), unitarias 255; capturas de las 3 áreas en claro y oscuro revisadas; formato + lint + tipos en verde. Anterior (11-29): revisión de 78 pantallas claro/oscuro con 0 observaciones, Lighthouse móvil `/inicio` 97/100/100/100, `/terminos` 99/100/100/100, `/privacidad` 97/100/100/100, formato + lint + tipos. Todo en verde.
 - Producción: `20261205081949` (CRM) verificada (6 funciones solo `authenticated`, RLS en `crm_notes`); `20261205074947` verificada (correo aceptado, celular extranjero rechazado, borrar cuenta quita la identidad de Google); catálogo `20261125010403` verificado (huellas iguales, `anon` 0 funciones, 0 tablas sin RLS); F1 revertido: borrar cuenta → documentos 0 y perfil anonimizado.
 - **No probado todavía:** ingreso real con números de prueba, cámara, GPS en segundo plano, push y flujo completo en teléfonos físicos.
 

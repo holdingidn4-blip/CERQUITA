@@ -1,4 +1,4 @@
-import { motion, palettes, radii, spacing, touch, typography } from '@cerquita/shared';
+import { areaAccents, motion, palettes, radii, spacing, touch, typography } from '@cerquita/shared';
 import { Appearance } from 'react-native';
 
 /**
@@ -7,6 +7,8 @@ import { Appearance } from 'react-native';
  */
 export const scheme: 'light' | 'dark' = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
 export const colors = palettes[scheme];
+/** Acento de cada área (cliente, profesional, administración) en el modo actual. */
+export const areas = areaAccents[scheme];
 
 export { motion, radii, spacing, touch, typography };
 

@@ -88,6 +88,38 @@ export const palettes: Record<'light' | 'dark', ThemePalette> = {
   },
 };
 
+/** Las tres áreas de la app. Cada una tiene su acento para que se sepa siempre "dónde estoy". */
+export type AppArea = 'client' | 'pro' | 'admin';
+
+export type AreaAccent = {
+  /** Acento del área: pestaña activa, insignia y detalles. Sirve como texto (≥ 4,5:1). */
+  accent: string;
+  /** Fondo suave del área (pestaña activa, insignia). */
+  soft: string;
+  /** Texto sobre `accent`. */
+  onAccent: string;
+};
+
+export const AREA_LABELS: Record<AppArea, string> = {
+  client: 'Cliente',
+  pro: 'Profesional',
+  admin: 'Administración',
+};
+
+/** Cliente en verde Cerquita, profesional en ámbar y administración en violeta (pruebas en theme.test.ts). */
+export const areaAccents: Record<'light' | 'dark', Record<AppArea, AreaAccent>> = {
+  light: {
+    client: { accent: '#00735C', soft: '#D7F2EA', onAccent: '#FFFFFF' },
+    pro: { accent: '#A84F00', soft: '#FFEBD6', onAccent: '#FFFFFF' },
+    admin: { accent: '#5B3FD9', soft: '#ECE7FF', onAccent: '#FFFFFF' },
+  },
+  dark: {
+    client: { accent: '#3BE8BC', soft: '#0F3B31', onAccent: '#032019' },
+    pro: { accent: '#FFB547', soft: '#3A2810', onAccent: '#1F1300' },
+    admin: { accent: '#B79CFF', soft: '#251C47', onAccent: '#160E33' },
+  },
+};
+
 /** Modo claro (compatibilidad: la app elige el modo con `palettes`). */
 export const colors = palettes.light;
 

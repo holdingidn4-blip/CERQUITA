@@ -5,6 +5,7 @@ import { FlatList, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdminHeader, adminStyles, Card, Chip, Empty, staffLabel } from '@/admin/ui';
+import { SkeletonList } from '@/components/skeleton';
 import { InitialsAvatar } from '@/components/initials-avatar';
 import { Segmented } from '@/components/segmented';
 import { friendlyError, supabase } from '@/lib/supabase';
@@ -94,7 +95,9 @@ export default function Personas() {
           </View>
         }
         ListEmptyComponent={
-          people === null ? undefined : (
+          people === null ? (
+            <SkeletonList rows={4} />
+          ) : (
             <Empty
               title="Sin resultados"
               body="Prueba con otra parte del nombre, el correo o los últimos dígitos del celular."

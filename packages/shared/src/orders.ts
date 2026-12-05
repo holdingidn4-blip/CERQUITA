@@ -1,3 +1,4 @@
+import type { JobStatus } from './domain';
 import { assertCents, type Cents } from './money';
 
 /**
@@ -103,4 +104,34 @@ export function tradePlural(proName: string, count = 2): string {
 export function jobTitle(description: string, max = 48): string {
   const first = description.split(/[.!?\n]/)[0]?.trim() || description.trim();
   return first.length > max ? `${first.slice(0, max - 1).trimEnd()}…` : first;
+}
+
+/** Cómo ve el cliente cada estado de su pedido (Inicio y pestaña Pedidos). */
+export const CLIENT_JOB_STATUS_TEXT: Record<JobStatus, string> = {
+  published: 'Buscando profesionales',
+  with_offers: 'Tienes ofertas',
+  accepted: 'Oferta aceptada',
+  on_the_way: 'En camino',
+  at_home: 'En tu domicilio',
+  price_renegotiated: 'Precio actualizado',
+  finished: 'Confirma el monto',
+  confirmed: 'Falta tu calificación',
+  rated: 'Terminado',
+  cancelled: 'Cancelado',
+};
+
+/** Pedidos del cliente que siguen en curso; el resto va al historial. */
+export const CLIENT_ACTIVE_STATUSES: readonly JobStatus[] = [
+  'published',
+  'with_offers',
+  'accepted',
+  'on_the_way',
+  'at_home',
+  'price_renegotiated',
+  'finished',
+];
+
+/** Adónde lleva tocar un pedido: a sus ofertas mientras busca profesional; si no, al servicio. */
+export function clientJobScreen(status: JobStatus): 'ofertas' | 'servicio' {
+  return status === 'published' || status === 'with_offers' ? 'ofertas' : 'servicio';
 }

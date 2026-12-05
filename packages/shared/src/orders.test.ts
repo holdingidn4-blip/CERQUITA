@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { JOB_STATUSES } from './domain';
 import {
   approxPointWkt,
+  CLIENT_ACTIVE_STATUSES,
+  CLIENT_JOB_STATUS_TEXT,
+  clientJobScreen,
   commissionCents,
   distanceAndEta,
   etaMinutes,
@@ -117,5 +121,19 @@ describe('calificación en tarjetas de números', () => {
     const { formatRatingStat } = await import('./orders');
     expect(formatRatingStat(null)).toBe('—');
     expect(formatRatingStat(4.86)).toBe('4,9');
+  });
+});
+
+describe('pedidos del cliente', () => {
+  it('cada estado tiene su texto y los activos son los que no terminaron', () => {
+    for (const s of JOB_STATUSES) expect(CLIENT_JOB_STATUS_TEXT[s]).toBeTruthy();
+    expect(CLIENT_ACTIVE_STATUSES).toContain('price_renegotiated');
+    expect(CLIENT_ACTIVE_STATUSES).not.toContain('confirmed');
+    expect(CLIENT_ACTIVE_STATUSES).not.toContain('cancelled');
+  });
+  it('mientras busca profesional lleva a las ofertas; después, al servicio', () => {
+    expect(clientJobScreen('with_offers')).toBe('ofertas');
+    expect(clientJobScreen('at_home')).toBe('servicio');
+    expect(clientJobScreen('rated')).toBe('servicio');
   });
 });

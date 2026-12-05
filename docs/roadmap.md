@@ -47,7 +47,7 @@ Marcas: `[ ]` pendiente · `[x]` hecho · **(D)** depende del dueño (cuentas, p
 - [ ] 6 Flujo completo en el teléfono con capturas (incluye el error 5 de F7: comisión en dos líneas).
 - [x] 7 Ingreso con correo (código de 6 dígitos) o Google, con "Crear cuenta" e "Iniciar sesión" separados; sin SMS en la app. Migración `20261205074947` en producción; e2e 208 pasos. **(D)** Falta SMTP propio, plantillas con `{{ .Token }}` y cliente de Google (`docs/servicios-externos.md` §6).
 - [x] 8 Área administrativa con CRM dentro de la app (personal: tablero, personas, notas y seguimiento, bandeja). Migración `20261205081949` en producción; pgTAP `crm` 25; e2e 215 pasos. Falta probarla en el teléfono.
-- [ ] 9 Branding, colores e interacción en las tres áreas (cliente, profesional, administración).
+- [x] 9 Branding, colores e interacción en las tres áreas (cliente, profesional, administración): marca e íconos nuevos, color por área, barra del cliente, vibración y esqueletos. Falta verlo en el teléfono (splash e ícono adaptable solo se ven en el APK).
 - [ ] 10 APK y AAB finales con todo lo anterior.
 - [ ] F8 Google Play: privacidad y términos publicados ✓, ficha y formularios listos (`docs/google-play.md`) ✓, aviso de ubicación conforme a la política ✓; faltan AAB nuevo, capturas del APK real, video del permiso y prueba cerrada (cuenta del dueño).
 

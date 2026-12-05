@@ -28,6 +28,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AreaBadge } from '@/components/area-badge';
 import { Button } from '@/components/button';
 import { CautionBadge } from '@/components/caution-badge';
 import { confirm } from '@/lib/confirm';
@@ -253,7 +254,7 @@ export default function Solicitudes() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.topRow}>
-          <Text style={styles.kicker}>Modo profesional</Text>
+          <AreaBadge area="pro" />
           <Link href="/ajustes" style={styles.link} accessibilityLabel="Cuenta y privacidad">
             Cuenta
           </Link>
@@ -571,7 +572,6 @@ const styles = StyleSheet.create({
   statValue: { fontFamily: fonts.display, fontSize: 20, color: colors.text },
   statLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
   rank: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.primary },
-  kicker: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.textSecondary },
   refresh: { textAlign: 'center', paddingVertical: 8 },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text, marginTop: 4 },
   h2: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },

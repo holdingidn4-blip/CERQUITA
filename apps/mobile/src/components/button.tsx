@@ -12,6 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { tapFeedback } from '@/lib/haptics';
 import { colors, fonts, motion, touch } from '@/theme';
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
@@ -60,6 +61,7 @@ export function Button({
       disabled={isDisabled}
       onPressIn={(e) => {
         animate(0.97);
+        tapFeedback();
         onPressIn?.(e);
       }}
       onPressOut={(e) => {

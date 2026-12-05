@@ -535,6 +535,17 @@ try {
     ) === '1',
     'la foto queda en job-photos dentro de la carpeta del pedido',
   );
+  // Barra inferior del cliente: Mis pedidos y Cuenta.
+  await client.goto(`${MOBILE}/pedidos`, { waitUntil: 'networkidle' });
+  await client.waitForSelector('[data-testid=cliente-pedido] >> text=Buscando profesionales');
+  check(
+    await client.isVisible('[data-testid=area-client]'),
+    'Mis pedidos: el pedido aparece "En curso" con la insignia del área Cliente',
+  );
+  await client.click('[data-testid=tab-cuenta]');
+  await client.waitForURL('**/ajustes');
+  ok('la pestaña Cuenta del cliente abre Ajustes');
+  await client.goto(`${MOBILE}/pedido/${jobId}/ofertas`, { waitUntil: 'networkidle' });
 
   // ─────────────── Fase 5 · El profesional cotiza ───────────────
   await pro.goto(`${MOBILE}/solicitudes`, { waitUntil: 'networkidle' });

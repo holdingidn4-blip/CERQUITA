@@ -16,7 +16,7 @@ No hay servidor propio: **todo el backend es Supabase** y la lógica de negocio 
 
 | Ruta | Qué es |
 | --- | --- |
-| `apps/mobile` | App Expo SDK 58 (Expo Router, RN 0.88, TS estricto). Rutas: `(auth)`, `(cliente)`, `(pro)`, `(seguridad)`, `ajustes`, `chat`. Usa `supabase-js` directo: tablas con RLS y RPC. |
+| `apps/mobile` | App Expo SDK 58 (Expo Router, RN 0.88, TS estricto). Rutas: `(auth)`, `(cliente)`, `(pro)`, `(admin)` (personal: tablero y CRM), `(seguridad)`, `ajustes`, `chat`; cada área con su barra inferior y su color (`areaAccents`). Usa `supabase-js` directo: tablas con RLS y RPC. |
 | `apps/admin` | Panel de soporte Next.js 16 (`src/proxy.ts`, `@supabase/ssr`, server actions). Solo entra `app_metadata.staff_role` ∈ reviewer, support, admin. |
 | `packages/shared` | Tipos de dominio, dinero en céntimos, textos legales, tokens de diseño y lógica pura con pruebas (vitest). `database.types.ts` se genera (`pnpm db:types`). |
 | `supabase/migrations` | 13 migraciones (esquema → pre-lanzamiento). Toda regla de negocio se valida aquí. |

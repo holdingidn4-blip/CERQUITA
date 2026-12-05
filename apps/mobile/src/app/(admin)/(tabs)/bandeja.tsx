@@ -6,6 +6,7 @@ import { Linking, RefreshControl, ScrollView, Text, TextInput, View } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdminHeader, adminStyles, Card, Chip, Empty } from '@/admin/ui';
+import { SkeletonList } from '@/components/skeleton';
 import { Button } from '@/components/button';
 import { Segmented } from '@/components/segmented';
 import { panelUrl } from '@/lib/env';
@@ -110,6 +111,7 @@ export default function Bandeja() {
             {error}
           </Text>
         )}
+        {sos === null && <SkeletonList rows={2} />}
         {tab === 'sos' &&
           (sos?.length === 0 ? (
             <Empty

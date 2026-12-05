@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdminHeader, adminStyles, Card, Chip, Empty, SectionTitle } from '@/admin/ui';
+import { SkeletonList } from '@/components/skeleton';
 import { Button } from '@/components/button';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { usePolling } from '@/lib/use-polling';
@@ -64,6 +65,7 @@ export default function Seguimiento() {
             {error}
           </Text>
         )}
+        {items === null && <SkeletonList rows={3} />}
         {items !== null && groups.length === 0 && (
           <Empty
             title="Sin seguimientos pendientes"

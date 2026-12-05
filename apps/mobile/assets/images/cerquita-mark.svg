@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#00735C"/><stop offset="1" stop-color="#00A889"/>
+  </linearGradient></defs><rect width="1024" height="1024" rx="224" fill="url(#bg)"/><g transform="translate(512 512) scale(0.92) translate(-548 -500)">
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <path fill="#fff" d="M512 846c-30-34-212-232-212-386a212 212 0 1 1 424 0c0 154-182 352-212 386z"/>
+      <path fill="#000" stroke="#000" stroke-width="22" stroke-linejoin="round"
+        d="M512 330 396 430h30v118h172V430h30z"/>
+      <rect fill="#fff" x="486" y="476" width="52" height="72" rx="10"/>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" fill="#fff" mask="url(#cut)"/>
+  <g fill="none" stroke="#3BE8BC" stroke-linecap="round">
+    <path stroke-width="34" opacity="0.75" d="M700 214a290 290 0 0 1 98 134"/>
+    <path stroke-width="34" opacity="0.45" d="M748 140a376 376 0 0 1 128 176"/>
+  </g></g></svg>
