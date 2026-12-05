@@ -21,3 +21,4 @@ export * from './quote';
 export * from './reputation';
 export * from './catalog';
 export * from './icons';
+export * from './crm';

@@ -1662,6 +1662,80 @@ try {
     'la limpieza de Storage está programada y cuenta huérfanos (modo prueba)',
   );
 
+  // ─────────────── Área de administración (CRM) dentro de la app ───────────────
+  sql(
+    `insert into public.support_tickets (user_id, category, subject, body) values ('22222222-2222-2222-2222-222222222222', 'other', 'No me llegan pedidos', 'Estoy en línea y no veo pedidos cerca.')`,
+  );
+  const staff = await phonePage();
+  await mobileLogin(staff, 'admin@cerquita.test', 'Necesito un servicio', 'login');
+  await staff.waitForURL('**/tablero');
+  await staff.waitForSelector('[data-testid=tablero-resumen]');
+  check(
+    Number(
+      await staff
+        .locator('[data-testid=kpi-open_tickets] >> nth=0')
+        .innerText()
+        .then((t) => t.split('\n')[0]),
+    ) >= 1,
+    'el personal entra con su correo directo al tablero, con lo urgente arriba',
+  );
+  await staff.click('[data-testid=kpi-open_tickets]');
+  await staff.waitForURL('**/bandeja**');
+  const crmTicket = staff.locator('[data-testid=ticket-item]:has-text("No me llegan pedidos")');
+  await crmTicket.waitFor();
+  await crmTicket
+    .locator('[data-testid=ticket-respuesta]')
+    .fill('Revisa que tu radio cubra tu zona; ya lo ampliamos a 8 km.');
+  await crmTicket.locator('text=Responder y cerrar').click();
+  await crmTicket.waitFor({ state: 'detached' });
+  check(
+    sql(`select status from public.support_tickets where subject = 'No me llegan pedidos'`) ===
+      'closed',
+    'responde y cierra una consulta desde la bandeja de la app',
+  );
+  await staff.goto(`${MOBILE}/personas`, { waitUntil: 'networkidle' });
+  await staff.fill('[data-testid=crm-buscar]', 'profesional@cerquita');
+  const proRow = staff.locator('[data-testid=crm-persona]:has-text("profesional@cerquita.test")');
+  await proRow.waitFor();
+  check(
+    (await staff.locator('[data-testid=crm-persona]').count()) === 1 &&
+      (await proRow.locator('text=/Profesional · \\d+ oficio/').isVisible()),
+    'busca personas por correo y distingue profesionales de clientes',
+  );
+  await proRow.click();
+  await staff.waitForURL('**/persona/**');
+  await staff.waitForSelector('[data-testid=crm-nombre]');
+  await staff.click('[aria-label="Tipo de registro"] >> text=Seguimiento');
+  await staff.fill('[data-testid=crm-nota]', 'Llamar para confirmar su horario de atención');
+  await staff.click('text=Mañana 9 a. m.');
+  await staff.click('text=Guardar');
+  await staff.waitForSelector('text=Guardado en el historial.');
+  check(
+    await staff
+      .locator('[data-testid=crm-historial]:has-text("Llamar para confirmar su horario")')
+      .isVisible(),
+    'agenda un seguimiento en la ficha y queda en el historial del equipo',
+  );
+  await staff.goto(`${MOBILE}/seguimiento`, { waitUntil: 'networkidle' });
+  const followUp = staff.locator('[data-testid=seguimiento]:has-text("Llamar para confirmar")');
+  await followUp.waitFor();
+  await followUp.locator('text=Hecho').click();
+  await followUp.waitFor({ state: 'detached' });
+  check(
+    sql(
+      `select (done_at is not null)::text from public.crm_notes where body = 'Llamar para confirmar su horario de atención'`,
+    ) === 'true',
+    'marca el seguimiento como hecho',
+  );
+  await staff.goto(`${MOBILE}/ajustes`, { waitUntil: 'networkidle' });
+  check(
+    await staff.isVisible('[data-testid=ir-admin]'),
+    'Ajustes del personal lleva al área de administración',
+  );
+  await pro.goto(`${MOBILE}/tablero`);
+  await pro.waitForURL('**/solicitudes');
+  ok('un profesional no entra al área de administración');
+
   // ─────────────── Fase 3 · Cerrar sesión ───────────────
   await pro.goto(`${MOBILE}/ajustes`);
   await pro.click('text=Cerrar sesión');

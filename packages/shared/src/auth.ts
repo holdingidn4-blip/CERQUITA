@@ -64,7 +64,10 @@ export function staffRoleFrom(appMetadata: unknown): StaffRole | null {
 export function homeRouteFor(
   role: Role,
   hasProTrades: boolean,
-): '/inicio' | '/solicitudes' | '/registro' {
+  staffRole?: string | null,
+): '/inicio' | '/solicitudes' | '/registro' | '/tablero' {
+  // El personal de Cerquita entra a su área de administración (CRM); desde Ajustes puede usar la app como cliente.
+  if (staffRole && (STAFF_ROLES as readonly string[]).includes(staffRole)) return '/tablero';
   if (role === 'client') return '/inicio';
   return hasProTrades ? '/solicitudes' : '/registro';
 }

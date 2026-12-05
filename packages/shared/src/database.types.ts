@@ -411,6 +411,65 @@ export type Database = {
           },
         ];
       };
+      crm_notes: {
+        Row: {
+          author_id: string;
+          body: string;
+          created_at: string;
+          done_at: string | null;
+          done_by: string | null;
+          follow_up_at: string | null;
+          id: string;
+          kind: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id: string;
+          body: string;
+          created_at?: string;
+          done_at?: string | null;
+          done_by?: string | null;
+          follow_up_at?: string | null;
+          id?: string;
+          kind?: string;
+          profile_id: string;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          done_at?: string | null;
+          done_by?: string | null;
+          follow_up_at?: string | null;
+          id?: string;
+          kind?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crm_notes_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_notes_done_by_fkey';
+            columns: ['done_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_notes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       document_access_log: {
         Row: {
           document_id: string;
@@ -3299,6 +3358,44 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      crm_add_note: {
+        Args: { p_body: string; p_follow_up_at?: string; p_kind?: string; p_profile: string };
+        Returns: string;
+      };
+      crm_complete_follow_up: { Args: { p_note: string }; Returns: undefined };
+      crm_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
+      crm_follow_ups: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          author: string;
+          body: string;
+          follow_up_at: string;
+          full_name: string;
+          id: string;
+          profile_id: string;
+        }[];
+      };
+      crm_people: {
+        Args: { p_limit?: number; p_query?: string; p_role?: string };
+        Returns: {
+          created_at: string;
+          deleted: boolean;
+          email: string;
+          full_name: string;
+          id: string;
+          is_pro: boolean;
+          jobs_count: number;
+          open_follow_ups: number;
+          phone: string;
+          rating_avg: number;
+          rating_count: number;
+          staff_role: string;
+          suspended: boolean;
+          trades_approved: number;
+          trades_pending: number;
+        }[];
+      };
+      crm_person: { Args: { p_profile: string }; Returns: Json };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       diagnostic_visit_fee: { Args: Record<PropertyKey, never>; Returns: number };
       file_claim: {

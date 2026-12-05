@@ -7,5 +7,7 @@ import { useAuth } from '@/auth/auth-provider';
 export default function Index() {
   const { session, account } = useAuth();
   if (!session || !account) return <Redirect href="/ingreso" />;
-  return <Redirect href={homeRouteFor(account.activeRole, account.hasProTrades)} />;
+  return (
+    <Redirect href={homeRouteFor(account.activeRole, account.hasProTrades, account.staffRole)} />
+  );
 }

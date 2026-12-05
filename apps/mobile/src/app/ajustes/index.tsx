@@ -94,6 +94,21 @@ export default function Ajustes() {
           </View>
         </View>
 
+        {account?.staffRole && (
+          <Pressable
+            style={({ pressed }) => [styles.card, styles.adminCard, pressed && styles.pressed]}
+            accessibilityRole="link"
+            onPress={() => router.replace('/tablero')}
+            testID="ir-admin"
+          >
+            <View style={styles.flex}>
+              <Text style={styles.adminTitle}>Área de administración</Text>
+              <Text style={styles.secondary}>Tablero, personas, seguimientos y bandeja</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
+        )}
+
         <Segmented
           look="pill"
           label="Modo de uso"
@@ -223,6 +238,16 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.text },
   count: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary, marginRight: 8 },
   chevron: { fontSize: 22, color: colors.textSecondary },
+  adminCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 16,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+  },
+  adminTitle: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
+  pressed: { opacity: 0.85 },
   divider: { height: 1, backgroundColor: colors.surfaceMuted, marginHorizontal: 16 },
   danger: { padding: 16, gap: 8 },
   dangerTitle: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.text },

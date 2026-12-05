@@ -23,6 +23,9 @@ const siteUrl = (process.env.EXPO_PUBLIC_SITE_URL || 'https://cerquita-nine.verc
   '',
 );
 
+/** Panel web de soporte (mismo sitio): para revisar documentos de verificación y constancias. */
+export const panelUrl = siteUrl;
+
 /** URLs legales: por defecto, las páginas publicadas en el sitio; cada una se puede reemplazar por entorno. */
 export const legalUrls = {
   terms: process.env.EXPO_PUBLIC_TERMS_URL || `${siteUrl}/terminos`,

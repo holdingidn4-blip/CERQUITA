@@ -72,7 +72,9 @@ export default function Ingreso() {
   // Solo al abrir la pantalla: si ya hay sesión, no se muestra el ingreso.
   // (Durante la verificación no redirige, para no saltar con el modo anterior.)
   const [alreadyIn] = useState(() =>
-    session && account ? homeRouteFor(account.activeRole, account.hasProTrades) : null,
+    session && account
+      ? homeRouteFor(account.activeRole, account.hasProTrades, account.staffRole)
+      : null,
   );
   // "Crear cuenta" (por defecto) o "Iniciar sesión" para quien ya tiene cuenta con ese correo.
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
@@ -126,7 +128,7 @@ export default function Ingreso() {
     }
     await new Promise((r) => setTimeout(r, 350));
     const finalRole = mode === 'signup' ? role : (next?.activeRole ?? role);
-    router.replace(homeRouteFor(finalRole, next?.hasProTrades ?? false));
+    router.replace(homeRouteFor(finalRole, next?.hasProTrades ?? false, next?.staffRole));
   }
 
   async function sendCode() {
