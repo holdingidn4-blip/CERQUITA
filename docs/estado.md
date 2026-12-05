@@ -8,7 +8,7 @@ Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin h
   - Marca nueva: pin con la casa recortada y ondas de "cerca de ti" sobre el degradado verde. Ícono, ícono adaptable y temático de Android, splash claro (verde) y oscuro (noche con menta), favicon de la app y del panel; todo sale de `scripts/brand-assets.mjs` (fuente en `assets/images/cerquita-mark.svg`).
   - Tres áreas separadas con su color (contraste AA probado): **Cliente** verde, **Profesional** ámbar, **Administración** violeta. Insignia del área arriba y barra inferior con píldora del color; el cliente ahora tiene la suya: **Inicio · Mis pedidos · Cuenta** (En curso e Historial).
   - Interacción: vibración suave al tocar botones y pestañas (`expo-haptics`, nuevo módulo nativo: entra en el próximo APK), esqueletos de carga en listas y deslizar para actualizar.
-- **Siguiente paso exacto:** APK (`pilot`) y AAB (`production`) con todo lo anterior (roadmap, correcciones 10).
+- **Siguiente paso exacto:** instalar el APK `bf68eadc` en un teléfono y recorrer las 3 áreas; el AAB se compila cuando exista la cuenta de Play.
 - **Para que el ingreso por correo funcione en producción (dueño):** SMTP propio, plantillas *Magic Link* y *Confirm signup* con `{{ .Token }}`, `cerquita://auth/callback` en Redirect URLs y, si quiere Google, el cliente OAuth (`docs/servicios-externos.md` §6). Sin SMTP, Supabase solo envía a los miembros del equipo.
 - Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción.
 
@@ -36,7 +36,7 @@ Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Backend:** Supabase `cerquita` (`dknxuxrylnncbdzjqagh`, São Paulo, plan gratis). 36 migraciones aplicadas y verificadas (mismas huellas que en local), seed de Huancayo, 46 tablas, todas con RLS, 6 tareas cron.
 - **Auth:** correo con el servicio de prueba de Supabase (solo envía al equipo) hasta que el dueño cargue SMTP; Google apagado; Phone con Twilio trial para el panel.
 - **Notificaciones:** Edge Function `send-push` (secreto en Vault) y cron cada minuto; el código de FCM está listo y se activa con `google-services.json` + la llave FCM V1 en EAS (pasos en `docs/servicios-externos.md`).
-- **APK:** EAS perfil `pilot`, build `73ef40fc` (versionCode 12, commit `c954f82`, llave privada de EAS; enlace en `docs/produccion.md`). Quien tenga un APK de CI (llave de depuración) debe desinstalarlo antes.
+- **APK:** EAS perfil `pilot`, build `bf68eadc` (versionCode 13, commit `1da7aa7`, llave privada de EAS; enlace en `docs/produccion.md`): correo/Google, área admin con CRM, marca y colores por área. Contenido del APK no verificado aquí (el host de artefactos está bloqueado): falta instalarlo en un teléfono. Quien tenga un APK de CI (llave de depuración) debe desinstalarlo antes.
 - **Panel:** https://cerquita-nine.vercel.app (Vercel, rama `main`). Sin sesión → `/login`. Públicas: `/inicio`, `/terminos`, `/privacidad`.
 - **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `fca6e2af` (versionCode 10), llave en EAS.
 
