@@ -12,17 +12,10 @@ import {
 } from '@cerquita/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackLink } from '@/components/back-link';
 import { Button } from '@/components/button';
 import { InitialsAvatar } from '@/components/initials-avatar';
 import { CautionBadge } from '@/components/caution-badge';
@@ -171,9 +164,7 @@ export default function Trabajo() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="link" onPress={() => router.replace('/solicitudes')}>
-          <Text style={styles.back}>‹ Solicitudes</Text>
-        </Pressable>
+        <BackLink label="‹ Solicitudes" onPress={() => router.replace('/solicitudes')} />
         {step >= 0 && <StepBar steps={STEPS} current={step} />}
         {caution && <CautionBadge />}
         <Text style={styles.title} accessibilityRole="header">
@@ -354,7 +345,6 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', padding: 20 },
   content: { padding: 20, gap: 14 },
   flex: { flex: 1 },
-  back: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
   card: {
     backgroundColor: colors.surface,

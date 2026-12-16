@@ -127,7 +127,7 @@ export function ReevaluatePanel({ job, onDone }: { job: ServiceJob; onDone: () =
           <Pressable
             key={p}
             accessibilityRole="radio"
-            accessibilityState={{ selected: provider === p }}
+            aria-checked={provider === p}
             onPress={() => setProvider(p)}
             style={[styles.chip, provider === p && styles.chipOn]}
           >

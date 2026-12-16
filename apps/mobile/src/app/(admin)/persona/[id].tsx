@@ -322,7 +322,7 @@ function Composer({ profileId, onSaved }: { profileId: string; onSaved: () => Pr
                 key={p.key}
                 onPress={() => setWhen(p.at)}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
+                aria-checked={on}
                 style={[styles.preset, on && styles.presetOn]}
               >
                 <Text style={[styles.presetText, on && styles.presetTextOn]}>{p.label}</Text>

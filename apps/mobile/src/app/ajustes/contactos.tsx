@@ -1,9 +1,10 @@
 import { MAX_TRUSTED_CONTACTS, normalizePeruMobile } from '@cerquita/shared';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackLink } from '@/components/back-link';
 import { Button } from '@/components/button';
 import { confirm } from '@/lib/confirm';
 import { friendlyError, supabase } from '@/lib/supabase';
@@ -67,9 +68,7 @@ export default function Contactos() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="link" onPress={() => router.back()}>
-          <Text style={styles.back}>‹ Cuenta y privacidad</Text>
-        </Pressable>
+        <BackLink label="‹ Cuenta y privacidad" onPress={() => router.back()} />
         <Text style={styles.title} accessibilityRole="header">
           Contactos de confianza
         </Text>
@@ -136,7 +135,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, gap: 12 },
   flex: { flex: 1 },
-  back: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
   secondary: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   card: {

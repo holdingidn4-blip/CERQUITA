@@ -9,9 +9,10 @@ import {
 } from '@cerquita/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackLink } from '@/components/back-link';
 import { Button } from '@/components/button';
 import { InitialsAvatar } from '@/components/initials-avatar';
 import { ReportBlock } from '@/components/report-block';
@@ -81,9 +82,7 @@ export default function PerfilProfesional() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable accessibilityRole="button" onPress={() => router.back()}>
-          <Text style={styles.back}>‹ Perfil del profesional</Text>
-        </Pressable>
+        <BackLink label="‹ Perfil del profesional" role="button" onPress={() => router.back()} />
         <View style={styles.header}>
           <InitialsAvatar name={profile.full_name} size={72} />
           <Text style={styles.name}>{profile.full_name}</Text>
@@ -161,7 +160,6 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', padding: 20 },
   content: { padding: 20, gap: 14 },
   flex: { flex: 1 },
-  back: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
   header: { alignItems: 'center', gap: 6, paddingVertical: 8 },
   name: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
   secondary: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },

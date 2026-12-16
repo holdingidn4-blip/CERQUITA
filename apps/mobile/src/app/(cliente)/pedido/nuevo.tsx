@@ -344,7 +344,7 @@ export default function NuevoPedido() {
 
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: diagnostic }}
+          aria-checked={diagnostic}
           onPress={() => setDiagnostic((d) => !d)}
           style={[styles.diagnostic, diagnostic && styles.diagnosticOn]}
         >
@@ -369,7 +369,7 @@ export default function NuevoPedido() {
               <Pressable
                 key={k}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: scheduleKind === k }}
+                aria-checked={scheduleKind === k}
                 onPress={() => {
                   setScheduleKind(k);
                   setScheduledFor(null);
@@ -392,7 +392,7 @@ export default function NuevoPedido() {
                 <Pressable
                   key={d.toISOString()}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: scheduledFor?.getTime() === d.getTime() }}
+                  aria-checked={scheduledFor?.getTime() === d.getTime()}
                   onPress={() => setScheduledFor(d)}
                   style={[
                     styles.hourChip,
@@ -418,7 +418,7 @@ export default function NuevoPedido() {
                   <Pressable
                     key={`${day.m}-${day.d}`}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: dayIndex === i }}
+                    aria-checked={dayIndex === i}
                     onPress={() => {
                       setDayIndex(i);
                       if (scheduledHour !== null)
@@ -441,7 +441,7 @@ export default function NuevoPedido() {
                     <Pressable
                       key={h}
                       accessibilityRole="radio"
-                      accessibilityState={{ selected: on }}
+                      aria-checked={on}
                       onPress={() => {
                         setScheduledHour(h);
                         setScheduledFor(d);

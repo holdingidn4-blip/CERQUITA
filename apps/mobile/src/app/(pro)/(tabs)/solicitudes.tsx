@@ -526,7 +526,14 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   links: { flexDirection: 'row', gap: 12 },
-  link: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary, paddingVertical: 8 },
+  // Toque de 47 px; el margen negativo mantiene el alto visible de antes.
+  link: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 15,
+    color: colors.primary,
+    paddingVertical: 14,
+    marginVertical: -6,
+  },
   hero: {
     backgroundColor: colors.surface,
     borderRadius: radii.xl,
@@ -572,7 +579,7 @@ const styles = StyleSheet.create({
   statValue: { fontFamily: fonts.display, fontSize: 20, color: colors.text },
   statLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
   rank: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.primary },
-  refresh: { textAlign: 'center', paddingVertical: 8 },
+  refresh: { textAlign: 'center', paddingVertical: 14, marginVertical: 0 },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text, marginTop: 4 },
   h2: { fontFamily: fonts.bodySemibold, fontSize: 16, color: colors.text },
   body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },

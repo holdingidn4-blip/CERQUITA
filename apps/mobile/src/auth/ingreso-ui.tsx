@@ -258,7 +258,7 @@ export function RoleSwitch({ value, onChange }: { value: Role; onChange: (r: Rol
             <Pressable
               key={r.value}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              aria-checked={on}
               onPress={() => onChange(r.value)}
               style={styles.option}
             >

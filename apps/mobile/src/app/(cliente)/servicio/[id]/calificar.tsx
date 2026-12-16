@@ -96,7 +96,7 @@ export default function Calificar() {
               <Pressable
                 key={m}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: m === method }}
+                aria-checked={m === method}
                 onPress={() => setMethod(m)}
                 style={[styles.chip, m === method && styles.chipOn]}
               >
@@ -116,7 +116,7 @@ export default function Calificar() {
               <Pressable
                 key={t}
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: on }}
+                aria-checked={on}
                 onPress={() => setTags((prev) => (on ? prev.filter((x) => x !== t) : [...prev, t]))}
                 style={[styles.tag, on && styles.chipOn]}
               >

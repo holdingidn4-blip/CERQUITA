@@ -13,9 +13,10 @@ import {
 } from '@cerquita/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackLink } from '@/components/back-link';
 import { Button } from '@/components/button';
 import { InitialsAvatar } from '@/components/initials-avatar';
 import { confirm } from '@/lib/confirm';
@@ -116,9 +117,7 @@ export default function Ofertas() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable accessibilityRole="link" onPress={() => router.replace('/inicio')}>
-          <Text style={styles.back}>‹ Inicio</Text>
-        </Pressable>
+        <BackLink label="‹ Inicio" onPress={() => router.replace('/inicio')} />
         <Text style={styles.title} accessibilityRole="header">
           {cancelled
             ? 'Pedido cancelado'
@@ -241,7 +240,6 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { padding: 20, gap: 12 },
   flex: { flex: 1 },
-  back: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
   secondary: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text, flex: 1 },

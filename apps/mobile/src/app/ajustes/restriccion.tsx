@@ -1,9 +1,10 @@
 import { formatLimaDateTime } from '@cerquita/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackLink } from '@/components/back-link';
 import { Button } from '@/components/button';
 import { supabase } from '@/lib/supabase';
 import { colors, fonts, radii } from '@/theme';
@@ -55,9 +56,7 @@ export default function RestriccionScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="link" onPress={() => router.replace('/ajustes')}>
-          <Text style={styles.back}>‹ Ajustes</Text>
-        </Pressable>
+        <BackLink label="‹ Ajustes" onPress={() => router.replace('/ajustes')} />
         <Text style={styles.title} accessibilityRole="header">
           Restricción de tu cuenta
         </Text>
@@ -120,7 +119,6 @@ export default function RestriccionScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 32, gap: 12 },
-  back: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
   title: { fontFamily: fonts.display, fontSize: 24, color: colors.text },
   h2: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
   label: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.textSecondary },
