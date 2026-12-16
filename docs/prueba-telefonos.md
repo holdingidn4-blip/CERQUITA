@@ -19,9 +19,11 @@ Objetivo: recorrer el piloto en dos celulares Android reales para pasar las fila
 | 4 | Panel | Soporte abre el caso y aprueba (en observación) | El teléfono B muestra “En observación” | Panel en producción con ingreso real | |
 | 5 | B | Abrir Solicitudes y ponerse “En línea”; aceptar el permiso de ubicación | Aparece “En línea” | App: servicio en curso (GPS) | |
 | 6 | A | En el inicio: “Usar mi ubicación”, buscar “gasfi” y tocar Gasfitero; describir, foto, dirección, precio y publicar | “Buscando gasfiteros cerca…”; el inicio cuenta 1 profesional cerca | App: publicar pedido | |
+| 6b | A | Publicar otro pedido: tocar la descripción y escribir con el teclado abierto | El campo y el botón de abajo se pueden ver sobre el teclado; la barra de pestañas se esconde | App: publicar pedido | |
+| 6c | A y B | Activar la navegación de 3 botones (Ajustes → Pantalla → Barra de navegación) y volver a la app | Las pestañas de abajo quedan enteras sobre los botones del sistema | App: ingreso y modo | |
 | 7 | B | Ver el pedido (sin dirección exacta), Cotizar, elegir precio y “30 min”, enviar | “Oferta enviada” | App: cotizar y aceptar | |
 | 8 | A | Ver la oferta con “llega en 30 min”, Aceptar | “(nombre del pro) aceptó tu pedido” y la llegada acordada | App: cotizar y aceptar | |
-| 9 | A ↔ B | Chat: A intenta mandar un número de teléfono; luego un mensaje normal | El número se bloquea; el mensaje llega a B | App: chat con filtro | |
+| 9 | A ↔ B | Chat: A intenta mandar un número de teléfono; luego un mensaje normal | Al escribir, el campo queda sobre el teclado; el número se bloquea; el mensaje llega a B | App: chat con filtro | |
 | 10 | B | “Ir al domicilio” y caminar unos metros | A ve el punto moverse y “Llega en N min” | App: servicio en curso | |
 | 11 | B | Escribir un código equivocado y luego el que ve A; “Llegué al domicilio” | Con el equivocado no avanza; con el correcto, “En el domicilio” | App: servicio en curso | |
 | 12 | B | “Terminado”; A confirma el monto y califica con Yape y 5 estrellas | Servicio confirmado y calificado | App: cierre y calificación | |

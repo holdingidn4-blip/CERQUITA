@@ -7,7 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import * as Updates from 'expo-updates';
 import { useEffect } from 'react';
-import { Appearance, Platform } from 'react-native';
+import { Appearance, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { ErrorScreen } from '@/components/error-screen';
@@ -63,14 +63,24 @@ function Navigator() {
 
   if (!ready) return null;
   return (
-    <>
+    // Android dibuja de borde a borde y la ventana ya no se achica con el teclado: sin esto, los campos
+    // de abajo (chat, pedido, cotización, pagos) quedan tapados. El relleno del tamaño del teclado
+    // devuelve el comportamiento de antes en todas las pantallas. iOS sigue con lo de cada pantalla.
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'android' ? 'padding' : undefined}
+      style={styles.root}
+    >
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       />
-    </>
+    </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+});
 
 function RootLayout() {
   return (

@@ -94,7 +94,7 @@ export default function PersonaCrm() {
   const isPro = (p?.trades.length ?? 0) > 0;
 
   return (
-    <SafeAreaView style={adminStyles.safe} edges={['top']}>
+    <SafeAreaView style={adminStyles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={adminStyles.content} keyboardShouldPersistTaps="handled">
         <AdminHeader
           title="Ficha"

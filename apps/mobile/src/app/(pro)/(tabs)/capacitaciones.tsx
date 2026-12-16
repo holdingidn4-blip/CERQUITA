@@ -269,7 +269,7 @@ export default function Capacitaciones() {
       </ScrollView>
 
       <Modal visible={quiz !== null} animationType="slide" onRequestClose={() => setQuiz(null)}>
-        <SafeAreaView style={styles.safe} edges={['top']}>
+        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.title} accessibilityRole="header">
               {quiz?.training.title}

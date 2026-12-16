@@ -1,6 +1,7 @@
 import type { AppArea } from '@cerquita/shared';
 import { router, Tabs, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NavIcon, type NavIconName } from '@/components/nav-icon';
 import { selectionFeedback } from '@/lib/haptics';
@@ -20,6 +21,8 @@ export type AreaTab = {
  */
 export function AreaTabs({ area, tabs }: { area: AppArea; tabs: AreaTab[] }) {
   const a = areas[area];
+  // La barra del sistema (gestos o 3 botones) se dibuja encima de la app: la barra de pestañas suma su alto.
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -29,10 +32,12 @@ export function AreaTabs({ area, tabs }: { area: AppArea; tabs: AreaTab[] }) {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 70,
+          height: 70 + bottom,
           paddingTop: 8,
-          paddingBottom: 8,
+          paddingBottom: 8 + bottom,
         },
+        // Con el teclado abierto la barra se esconde para no quedar encima de los campos.
+        tabBarHideOnKeyboard: true,
         tabBarLabelStyle: { fontFamily: fonts.bodySemibold, fontSize: 12, marginTop: 2 },
         sceneStyle: { backgroundColor: colors.background },
       }}
