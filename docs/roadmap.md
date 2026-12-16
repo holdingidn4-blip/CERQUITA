@@ -49,7 +49,7 @@ Marcas: `[ ]` pendiente · `[x]` hecho · **(D)** depende del dueño (cuentas, p
 - [x] 8 Área administrativa con CRM dentro de la app (personal: tablero, personas, notas y seguimiento, bandeja). Migración `20261205081949` en producción; pgTAP `crm` 25; e2e 215 pasos. Falta probarla en el teléfono.
 - [x] 9 Branding, colores e interacción en las tres áreas (cliente, profesional, administración): marca e íconos nuevos, color por área, barra del cliente, vibración y esqueletos. Falta verlo en el teléfono (splash e ícono adaptable solo se ven en el APK).
 - [x] 10 APK final `bf68eadc` (versionCode 13) con todo lo anterior. AAB: se compila al tener la cuenta de Play **(D)**.
-- [ ] F8 Google Play: privacidad y términos publicados ✓, ficha y formularios listos (`docs/google-play.md`) ✓, aviso de ubicación conforme a la política ✓; faltan AAB nuevo, capturas del APK real, video del permiso y prueba cerrada (cuenta del dueño).
+- [ ] F8 Google Play: privacidad y términos publicados ✓, ficha y formularios listos (`docs/google-play.md`) ✓, aviso de ubicación conforme a la política ✓, página para eliminar la cuenta sin la app (`/eliminar-cuenta`, en la rama: se publica con el merge) ✓, pantalla de error en vez de cierre ✓; faltan AAB nuevo, capturas del APK real, video del permiso y prueba cerrada (cuenta del dueño).
 
 ## P1 · Primeras semanas del piloto
 - [ ] Captcha (Turnstile u hCaptcha) y límites de envío de SMS.

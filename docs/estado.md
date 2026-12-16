@@ -1,16 +1,15 @@
 # Cerquita · Estado
 
-Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin historial; el historial está en git y `docs/progreso.md`).
+Actualizado: 2026-12-16. Se **reescribe** en cada fase (máx. 100 líneas, sin historial; el historial está en git y `docs/progreso.md`).
 
 ## Plan de lanzamiento (F1–F8) y correcciones de la prueba en teléfono
-- **Fase actual:** pedido del dueño del 05/12: áreas separadas (cliente, profesional, administración con CRM), ingreso con correo o Google, mejor marca e interacción, y APK final. Nada de esto probado aún en un teléfono físico.
-- **Último paso terminado (marca, colores e interacción):**
-  - Marca nueva: pin con la casa recortada y ondas de "cerca de ti" sobre el degradado verde. Ícono, ícono adaptable y temático de Android, splash claro (verde) y oscuro (noche con menta), favicon de la app y del panel; todo sale de `scripts/brand-assets.mjs` (fuente en `assets/images/cerquita-mark.svg`).
-  - Tres áreas separadas con su color (contraste AA probado): **Cliente** verde, **Profesional** ámbar, **Administración** violeta. Insignia del área arriba y barra inferior con píldora del color; el cliente ahora tiene la suya: **Inicio · Mis pedidos · Cuenta** (En curso e Historial).
-  - Interacción: vibración suave al tocar botones y pestañas (`expo-haptics`, nuevo módulo nativo: entra en el próximo APK), esqueletos de carga en listas y deslizar para actualizar.
-- **Siguiente paso exacto:** instalar el APK `bf68eadc` en un teléfono y recorrer las 3 áreas; el AAB se compila cuando exista la cuenta de Play.
+- **Fase actual:** mejoras continuas para publicar en Google Play (pedido del 15/12), en la rama `claude/launch-readiness-1797379023`. **Sin merge a `main`, sin despliegue y sin publicar** hasta que el dueño lo apruebe.
+- **Último paso terminado (tanda 1):**
+  - Página pública `/eliminar-cuenta` (requisito de Play: borrar la cuenta sin instalar la app): pasos en la app, borrado por la web con código al correo (misma función `delete_my_account`, sesión solo en memoria, no revela si un correo tiene cuenta), qué se borra y qué se conserva. Enlazada en el pie legal, privacidad, robots y sitemap. Opcional `NEXT_PUBLIC_SUPPORT_EMAIL`.
+  - Pantalla de error en la app: si una pantalla falla, ya no se cierra la app; muestra "Algo salió mal" con Reintentar y Reiniciar, y avisa a Sentry cuando esté activo.
+- **Siguiente paso exacto:** que el dueño apruebe el merge (publica `/eliminar-cuenta` en Vercel); seguir con la tanda 2 (validar la duración del video en el servidor, revisión de rendimiento y textos de Play).
 - **Para que el ingreso por correo funcione en producción (dueño):** SMTP propio, plantillas *Magic Link* y *Confirm signup* con `{{ .Token }}`, `cerquita://auth/callback` en Redirect URLs y, si quiere Google, el cliente OAuth (`docs/servicios-externos.md` §6). Sin SMTP, Supabase solo envía a los miembros del equipo.
-- Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción.
+- Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción. El APK `bf68eadc` (05/12) sigue sin probarse en un teléfono.
 
 ## Implementado
 - Monorepo pnpm: app Expo (`apps/mobile`), panel Next.js (`apps/admin`), lógica compartida (`packages/shared`), Supabase (36 migraciones).
@@ -22,13 +21,13 @@ Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - Profesional que no llega: tolerancia 15 min, cambio de profesional, faltas (3 en 30 días pausan sus ofertas).
 - Comisión 10 % solo sobre mano de obra; libro inmutable; pausa por deuda (S/ 30, 3 días); pago con constancia y aprobación.
 - Chat interno con filtro; puntos, ranking, reclamos, reportar/bloquear, tickets, SOS, antifraude GPS (también en segundo plano), eliminar cuenta.
-- Panel: verificación, constancias, SOS, sospechas, soporte, reportes, reclamos, lista negra, tarifario, parámetros, fichas, búsqueda, **Métricas** y **Sistema** (cron, cola y llamadas).
+- Panel: verificación, constancias, SOS, sospechas, soporte, reportes, reclamos, lista negra, tarifario, parámetros, fichas, búsqueda, **Métricas** y **Sistema** (cron, cola y llamadas). Sitio público: `/inicio`, `/terminos`, `/privacidad` y `/eliminar-cuenta` (borrar la cuenta sin la app, exigido por Google Play).
 - **Registro del profesional (F2):** asistente de 6 pasos con autoguardado y ayuda en cada paso, ejemplos de foto buena y mala, DNI con mayor de 18, especialidades, requisitos por riesgo, video de 1–3 min grabado en la app, antecedentes solo como resultado por oficio, pantalla final con estado por oficio; panel con cola por riesgo y antigüedad, alerta a las 24 h, resultado de antecedentes e historial con responsable.
 - **Cotización y cierre (F3):** oferta con visita, mano de obra, materiales y movilidad (el servidor suma y valida el tarifario solo en mano de obra); términos fijos con "plataforma intermediaria"; un botón "Acepto" que guarda monto, desglose, fecha, hora y versión (`quote_acceptances`); cada cambio de precio = cotización nueva aceptada; fotos de antes y después obligatorias para "Terminado"; confirmación del cliente con la versión aceptada; comprobante PDF para WhatsApp; portafolio solo con permiso del cliente (revocable); cupón por falta que asume Cerquita con tope mensual; el pro apela la falta y soporte decide en el panel.
 - **Reputación y capacitaciones (F4):** calificación visible desde 3; niveles Nuevo, Verificado, De confianza y Destacado (trabajos + puntos, cero quejas confirmadas) con prioridad en las ofertas; lista negra de personas con motivo, plazo, DNI y dispositivo (solo hash) y apelación decidida por una persona; primer trabajo supervisado y muestreo en oficios de riesgo con checklist; capacitaciones con código o QR de un solo uso, cuestionario sin respuestas visibles, certificado PDF y puntos inmutables; canje de premios "próximamente".
 - **Diseño (F5):** paleta neutra con acentos vivos (verde en claro, menta neón en oscuro), modo claro y oscuro según el sistema en app, panel y landing; textos ≥ 14 px, botones ≥ 48 px, microanimación corta que respeta "reducir movimiento"; landing pública `/inicio` (mobile first) con llamadas para cliente y profesional, confianza y capacitaciones.
 - **Correcciones (secciones 1–5):** video con permisos uno tras otro, botón a Ajustes y respaldo desde galería; ingreso nuevo (degradado, radar, interruptor Cliente/Profesional, celular con formato, OTP de 6 casillas); app del pro con barra inferior, tarjeta de nivel y pasos de verificación; catálogo de trabajos con riesgo por trabajo; landing nueva, términos y privacidad publicados, menú del panel por áreas.
-- **Marca y áreas:** ícono y splash nuevos; Cliente (verde), Profesional (ámbar) y Administración (violeta) con barra inferior propia; vibración al tocar y esqueletos de carga.
+- **Marca y áreas:** ícono y splash nuevos; Cliente (verde), Profesional (ámbar) y Administración (violeta) con barra inferior propia; vibración al tocar y esqueletos de carga; pantalla de error con Reintentar.
 - **Área de administración en la app:** tablero, personas con ficha y CRM (notas, llamadas, seguimientos), bandeja de SOS, consultas y verificación; separada de las áreas de cliente y profesional.
 - **Seguridad (F1):** panel sin `service_role`; `anon` no ejecuta funciones; 59 RPC con validación interna; teléfono entre partes retirado; políticas por acción e índices en todas las claves foráneas.
 
@@ -41,6 +40,7 @@ Actualizado: 2026-12-05. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `fca6e2af` (versionCode 10), llave en EAS.
 
 ## Pruebas (última corrida)
+- Local (2026-12-16, tanda 1): e2e **220 pasos** (incluye eliminar la cuenta desde la web), unitarias 255, formato + lint + tipos en verde; pantalla de error y `/eliminar-cuenta` revisadas en claro y oscuro. pgTAP no se corrió (la tanda no toca la base).
 - Local (2026-12-05, base reseteada, "Confirm email" activo como en producción): pgTAP 735 (23 suites, incluye `crm` 25), e2e 217 pasos (ingreso por correo, Mis pedidos y Cuenta del cliente, área de administración: tablero, responder consulta, buscar persona, seguimiento y hecho, pro redirigido), unitarias 255; capturas de las 3 áreas en claro y oscuro revisadas; formato + lint + tipos en verde. Anterior (11-29): revisión de 78 pantallas claro/oscuro con 0 observaciones, Lighthouse móvil `/inicio` 97/100/100/100, `/terminos` 99/100/100/100, `/privacidad` 97/100/100/100, formato + lint + tipos. Todo en verde.
 - Producción: `20261205081949` (CRM) verificada (6 funciones solo `authenticated`, RLS en `crm_notes`); `20261205074947` verificada (correo aceptado, celular extranjero rechazado, borrar cuenta quita la identidad de Google); catálogo `20261125010403` verificado (huellas iguales, `anon` 0 funciones, 0 tablas sin RLS); F1 revertido: borrar cuenta → documentos 0 y perfil anonimizado.
 - **No probado todavía:** ingreso real con números de prueba, cámara, GPS en segundo plano, push y flujo completo en teléfonos físicos.
@@ -97,4 +97,4 @@ Cálculo: verificado 20/77 = **26,0 %** · implementado sin verificar 54/77 = **
 
 ## Errores conocidos
 - Advisors: 83 avisos de RPC `security definer` intencionales (cada una valida quién llama; justificados en `docs/seguridad.md`); `notification_outbox` sin políticas a propósito (solo la usa el servidor).
-- Entorno: el SQL de producción se aplica con el conector (`apply_migration`); Docker muere al reiniciar el contenedor; el proxy bloquea la API de secretos de GitHub.
+- Entorno: el SQL de producción se aplica con el conector (`apply_migration`); Docker muere al reiniciar el contenedor; el proxy bloquea la API de secretos de GitHub. En un contenedor nuevo las imágenes de Supabase bajan de ghcr.io (host `pkg-containers.githubusercontent.com` permitido el 16-12); Docker Hub a veces limita la de Inbucket (429): reintentar más tarde.
