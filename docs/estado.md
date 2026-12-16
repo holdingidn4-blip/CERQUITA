@@ -3,13 +3,13 @@
 Actualizado: 2026-12-16. Se **reescribe** en cada fase (máx. 100 líneas, sin historial; el historial está en git y `docs/progreso.md`).
 
 ## Plan de lanzamiento (F1–F8) y correcciones de la prueba en teléfono
-- **Fase actual:** mejoras continuas para publicar en Google Play (pedido del 15/12), en la rama `claude/launch-readiness-1797379023`. **Sin merge a `main`, sin despliegue y sin publicar** hasta que el dueño lo apruebe.
-- **Último paso terminado (tanda 1):**
-  - Página pública `/eliminar-cuenta` (requisito de Play: borrar la cuenta sin instalar la app): pasos en la app, borrado por la web con código al correo (misma función `delete_my_account`, sesión solo en memoria, no revela si un correo tiene cuenta), qué se borra y qué se conserva. Enlazada en el pie legal, privacidad, robots y sitemap. Opcional `NEXT_PUBLIC_SUPPORT_EMAIL`.
-  - Pantalla de error en la app: si una pantalla falla, ya no se cierra la app; muestra "Algo salió mal" con Reintentar y Reiniciar, y avisa a Sentry cuando esté activo.
-- **Siguiente paso exacto:** que el dueño apruebe el merge (publica `/eliminar-cuenta` en Vercel); seguir con la tanda 2 (validar la duración del video en el servidor, revisión de rendimiento y textos de Play).
-- **Para que el ingreso por correo funcione en producción (dueño):** SMTP propio, plantillas *Magic Link* y *Confirm signup* con `{{ .Token }}`, `cerquita://auth/callback` en Redirect URLs y, si quiere Google, el cliente OAuth (`docs/servicios-externos.md` §6). Sin SMTP, Supabase solo envía a los miembros del equipo.
-- Paradas: pagos, cuentas del dueño, publicar en Google Play, operaciones destructivas en producción. El APK `bf68eadc` (05/12) sigue sin probarse en un teléfono.
+- **Fase actual:** mejoras continuas para publicar en Google Play (pedido del 15/12), en la rama `claude/launch-readiness-1797379023`. **Sin merge a `main`, sin despliegue y sin publicar** hasta que el dueño lo apruebe. Paradas: pagos, cuentas del dueño, publicar, operaciones destructivas en producción. El APK `bf68eadc` (05/12) sigue sin probarse en un teléfono.
+- **Tanda 1 (en la rama):** página pública `/eliminar-cuenta` (Play exige borrar la cuenta sin instalar la app; código al correo, misma `delete_my_account`, no revela si un correo tiene cuenta; opcional `NEXT_PUBLIC_SUPPORT_EMAIL`) y pantalla "Algo salió mal" con Reintentar/Reiniciar en vez de cerrar la app.
+- **Tanda 2 (en la rama):**
+  - Gráficos de Play rehechos con la marca actual: ícono 512, destacado 1024×500 (`scripts/brand-assets.mjs`) y 8 capturas 1080×1920 que salen del e2e (`CAPTURE_DIR=docs/capturas/play pnpm e2e`), iguales a la app de hoy.
+  - Permisos: `SYSTEM_ALERT_WINDOW` bloqueado (lo ponía la plantilla de Expo y no se usa); permisos finales revisados con `expo prebuild`, `targetSdk` 36 (lista en `docs/google-play.md` §4).
+  - Accesibilidad (lo que mira el informe previo al lanzamiento de Play): las opciones de elegir uno o varios anuncian "marcado" a TalkBack (`aria-checked` en 21 controles); enlaces "‹ Volver" con toque de 48 px (componente `BackLink`), chips de Ayuda de 44 px y enlaces del pro más altos. Auditoría axe en 22 pantallas (cliente, pro, admin) en claro y oscuro.
+- **Siguiente paso exacto:** el dueño da acceso de escritura a GitHub (esta sesión no puede subir la rama) y aprueba el merge; luego AAB nuevo, capturas del APK real y video del permiso de ubicación (teléfono).
 
 ## Implementado
 - Monorepo pnpm: app Expo (`apps/mobile`), panel Next.js (`apps/admin`), lógica compartida (`packages/shared`), Supabase (36 migraciones).
@@ -40,7 +40,7 @@ Actualizado: 2026-12-16. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **AAB:** EAS `@holdingidn/cerquita`, perfil `production`, build `fca6e2af` (versionCode 10), llave en EAS.
 
 ## Pruebas (última corrida)
-- Local (2026-12-16, tanda 1): e2e **220 pasos** (incluye eliminar la cuenta desde la web), unitarias 255, formato + lint + tipos en verde; pantalla de error y `/eliminar-cuenta` revisadas en claro y oscuro. pgTAP no se corrió (la tanda no toca la base).
+- Local (2026-12-16, tandas 1 y 2, base reseteada): e2e **220 pasos** (incluye eliminar la cuenta desde la web), unitarias 255, formato + lint + tipos en verde; auditoría axe en 22 pantallas en claro y oscuro: 0 fallas que apliquen a Android (quedan `<title>` y un `region`, solo web; el interruptor "En línea" mide 40×20 en la web, no verificado en el teléfono). pgTAP no se corrió (las tandas no tocan la base).
 - Local (2026-12-05, base reseteada, "Confirm email" activo como en producción): pgTAP 735 (23 suites, incluye `crm` 25), e2e 217 pasos (ingreso por correo, Mis pedidos y Cuenta del cliente, área de administración: tablero, responder consulta, buscar persona, seguimiento y hecho, pro redirigido), unitarias 255; capturas de las 3 áreas en claro y oscuro revisadas; formato + lint + tipos en verde. Anterior (11-29): revisión de 78 pantallas claro/oscuro con 0 observaciones, Lighthouse móvil `/inicio` 97/100/100/100, `/terminos` 99/100/100/100, `/privacidad` 97/100/100/100, formato + lint + tipos. Todo en verde.
 - Producción: `20261205081949` (CRM) verificada (6 funciones solo `authenticated`, RLS en `crm_notes`); `20261205074947` verificada (correo aceptado, celular extranjero rechazado, borrar cuenta quita la identidad de Google); catálogo `20261125010403` verificado (huellas iguales, `anon` 0 funciones, 0 tablas sin RLS); F1 revertido: borrar cuenta → documentos 0 y perfil anonimizado.
 - **No probado todavía:** ingreso real con números de prueba, cámara, GPS en segundo plano, push y flujo completo en teléfonos físicos.
@@ -88,7 +88,7 @@ Cálculo: verificado 20/77 = **26,0 %** · implementado sin verificar 54/77 = **
 ## Bloqueos para lanzar (B, sin porcentaje)
 - **Seguridad (dueño):** borrar en Vercel las 13 variables que no se usan (lista en `docs/seguridad.md`); primer admin con un número sin código fijo; decidir si se activa el borrado de archivos huérfanos.
 - **Cuentas (dueño):** Google Play Console (USD 25): desbloquea subir el AAB y la prueba cerrada (12 personas × 14 días si es cuenta personal). Apple Developer (USD 99/año), solo si hay iOS.
-- **Servicios externos (dueño, pasos y precios en `docs/servicios-externos.md`):** Firebase (gratis) y llave FCM V1 en EAS; SMTP propio para los códigos por correo (Gmail gratis o Resend con dominio) y Google OAuth (gratis); Twilio pagado ya no hace falta para la app; Google Maps (uso gratis en Android, pide cuenta de facturación); datos de Yape/Plin y titular en Parámetros.
+- **Servicios externos (dueño, pasos y precios en `docs/servicios-externos.md`):** Firebase (gratis) y llave FCM V1 en EAS; SMTP propio para los códigos por correo (Gmail gratis o Resend con dominio; plantillas con `{{ .Token }}` y `cerquita://auth/callback`, §6; sin SMTP Supabase solo envía al equipo) y Google OAuth (gratis); Twilio pagado ya no hace falta para la app; Google Maps (uso gratis en Android, pide cuenta de facturación); datos de Yape/Plin y titular en Parámetros.
 - **Legal (dueño + abogado):** revisar términos y privacidad ya publicados (versión del piloto); RUC y registro ANPDP (Ley 29733); Libro de Reclamaciones; definir o retirar "Seguro Cerquita" y "Garantía 30 días" (no se mencionan en las páginas publicadas).
 - **Cupón por falta (dueño):** confirmar monto (S/ 10) y tope mensual (S/ 500) en Panel → Parámetros; lo paga Cerquita como crédito al profesional.
 - **Tarifario (dueño + profesionales):** validar tarifas, visita, catálogo y precios de referencia de Huancayo.
