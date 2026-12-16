@@ -97,7 +97,7 @@ Cerquita is a home-services marketplace. Service professionals who are "online" 
 
 **Fotos y videos:** no aplica: la app usa el selector de fotos del sistema y los permisos de almacenamiento solo existen hasta Android 12.
 
-**Mostrar sobre otras apps (`SYSTEM_ALERT_WINDOW`):** la plantilla de Expo lo agrega y la app no lo usa; está bloqueado en `app.json` (`blockedPermissions`). Permisos finales del AAB (revisado con `expo prebuild` el 16-12, `targetSdk` 36): ubicación aproximada, precisa y en segundo plano, servicio en primer plano de ubicación, cámara, micrófono, notificaciones, internet, vibración, arranque del teléfono (recordatorios) y almacenamiento solo hasta Android 12.
+**Mostrar sobre otras apps (`SYSTEM_ALERT_WINDOW`):** la plantilla de Expo lo agrega y la app no lo usa; está bloqueado en `app.json` (`blockedPermissions`). Permisos finales del AAB (revisado con `expo prebuild` el 16-12, `targetSdk` 36): ubicación aproximada, precisa y en segundo plano, servicio en primer plano de ubicación, cámara, micrófono, notificaciones, internet, vibración, arranque del teléfono (recordatorios) y almacenamiento solo hasta Android 12. El respaldo automático de Android está apagado (`allowBackup: false`): la sesión no se copia a la nube ni se restaura en otro teléfono.
 
 ## 5. Prueba cerrada (obligatoria con cuenta personal nueva)
 1. Play Console → Pruebas → **Prueba cerrada** → crear pista → subir el AAB (o `eas submit --profile production`, ver `docs/produccion.md`).
