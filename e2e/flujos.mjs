@@ -141,6 +141,45 @@ try {
     (await (await outsider.request.get(`${ADMIN}/robots.txt`)).text()).includes('Allow: /inicio'),
     'robots.txt indexa solo el sitio público',
   );
+
+  // Google Play: eliminar la cuenta sin instalar la app (página pública con código al correo).
+  await outsider.goto(`${ADMIN}/eliminar-cuenta`, { waitUntil: 'networkidle' });
+  check(
+    outsider.url().endsWith('/eliminar-cuenta') &&
+      (await outsider.isVisible('h1:has-text("Eliminar tu cuenta")')) &&
+      (await outsider.isVisible('h2:has-text("Qué conservamos y por cuánto tiempo")')),
+    'eliminar la cuenta es pública (sin sesión) y explica qué se borra y qué se conserva',
+  );
+  await outsider.fill('[data-testid=borrar-correo]', 'nadie@cerquita.test');
+  await outsider.click('text=Recibir código por correo');
+  await outsider.waitForSelector('[data-testid=borrar-codigo]');
+  check(
+    (await mailCount('nadie@cerquita.test')) === 0,
+    'un correo sin cuenta no recibe código y la página no revela si existe',
+  );
+  const leaver = await phonePage();
+  await mobileLogin(leaver, 'adios@cerquita.test', 'Necesito un servicio');
+  await leaver.waitForURL('**/inicio');
+  const leaverId = sql(`select id from auth.users where email = 'adios@cerquita.test'`);
+  await outsider.click('text=Usar otro correo');
+  await outsider.fill('[data-testid=borrar-correo]', 'adios@cerquita.test');
+  const leaverMails = await mailCount('adios@cerquita.test');
+  await outsider.click('text=Recibir código por correo');
+  await outsider.fill(
+    '[data-testid=borrar-codigo]',
+    await emailCode('adios@cerquita.test', leaverMails),
+  );
+  await outsider.click('button:has-text("Continuar")');
+  await outsider.click('[data-testid=borrar-confirmar]');
+  await outsider.waitForSelector('[data-testid=borrar-listo]');
+  check(
+    sql(
+      `select (p.deleted_at is not null)::text || '|' || coalesce(u.email, '') || '|' || (select count(*) from auth.sessions s where s.user_id = p.id)::text from public.profiles p join auth.users u on u.id = p.id where p.id = '${leaverId}'`,
+    ) === 'true||0',
+    'elimina la cuenta desde la web: perfil anonimizado, sin correo y sin sesiones',
+  );
+  await leaver.context().close();
+
   await adminLogin(outsider, '900 000 002');
   await outsider.waitForURL('**/no-autorizado');
   ok('profesional sin rol de soporte → /no-autorizado');

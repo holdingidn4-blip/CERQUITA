@@ -173,7 +173,8 @@ export default function Privacidad() {
         Puedes pedir <strong>acceso</strong> a tus datos, su <strong>rectificación</strong>,{' '}
         <strong>cancelación</strong> u <strong>oposición</strong> a su tratamiento (derechos ARCO),
         y retirar tu consentimiento. Escríbenos desde la app en Ajustes → Ayuda y soporte; te
-        respondemos en los plazos de ley. También puedes eliminar tu cuenta en Ajustes. Si no estás
+        respondemos en los plazos de ley. También puedes eliminar tu cuenta en Ajustes o, sin la
+        app, en <a href="/eliminar-cuenta">cerquita-nine.vercel.app/eliminar-cuenta</a>. Si no estás
         conforme con la respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos
         Personales del Ministerio de Justicia y Derechos Humanos.
       </p>

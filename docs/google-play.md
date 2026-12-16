@@ -12,6 +12,7 @@
 | Sitio web | https://cerquita-nine.vercel.app/inicio |
 | Política de privacidad | https://cerquita-nine.vercel.app/privacidad |
 | Términos | https://cerquita-nine.vercel.app/terminos |
+| Eliminar la cuenta (web) | https://cerquita-nine.vercel.app/eliminar-cuenta |
 | Correo de contacto | el del negocio (lo pones tú; Play lo muestra en la ficha) |
 | AAB | EAS perfil `production` (firma en EAS; Play App Signing la reemplaza al subir) |
 
@@ -63,6 +64,7 @@ Cerquita es una plataforma intermediaria: conecta clientes con profesionales ind
 
 ## 3. Seguridad de los datos (Data safety)
 - ¿Recopila o comparte datos? **Sí.** ¿Cifrados en tránsito? **Sí** (HTTPS). ¿El usuario puede pedir que se borren? **Sí**: Ajustes → Eliminar cuenta (se conserva el libro de comisiones por obligación legal).
+- **Enlace para eliminar la cuenta** (obligatorio si la app permite crear cuentas): `https://cerquita-nine.vercel.app/eliminar-cuenta`. Sin instalar la app: código al correo y confirmación; dice qué se borra y qué se conserva. Pon el correo del negocio en Vercel (`NEXT_PUBLIC_SUPPORT_EMAIL`) para quien no pueda recibir el código.
 - **Compartidos con terceros:** No (solo proveedores que procesan por nosotros y lo que el usuario decide mostrar a la otra parte del servicio).
 
 | Tipo de dato (Play) | Recopilado | Obligatorio | Para qué |
@@ -107,4 +109,5 @@ Cerquita is a home-services marketplace. Service professionals who are "online" 
 - [ ] Cuenta de revisor con correo del negocio, aprobada como profesional (dueño).
 - [ ] Video del permiso de ubicación (cuando el teléfono esté conectado).
 - [ ] AAB nuevo con las últimas correcciones (lo compilo yo con EAS).
+- [x] Página para eliminar la cuenta sin la app (`/eliminar-cuenta`); falta publicarla (merge a `main`) y cargar `NEXT_PUBLIC_SUPPORT_EMAIL` en Vercel (dueño).
 - [ ] Revisión legal de términos y privacidad (abogado).

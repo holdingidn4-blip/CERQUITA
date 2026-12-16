@@ -5,8 +5,15 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { authCookieName, supabaseAnonKey, supabaseUrl } from '@/lib/env';
 
 const PUBLIC_PATHS = ['/login', '/no-autorizado'];
-/** Sitio público (landing y textos legales): lo ve cualquiera, con o sin sesión. */
-const SITE_PATHS = ['/inicio', '/privacidad', '/terminos', '/robots.txt', '/sitemap.xml'];
+/** Sitio público (landing, textos legales y eliminar cuenta): lo ve cualquiera, con o sin sesión. */
+const SITE_PATHS = [
+  '/inicio',
+  '/privacidad',
+  '/terminos',
+  '/eliminar-cuenta',
+  '/robots.txt',
+  '/sitemap.xml',
+];
 
 /** Refresca la sesión en cada pedido y deja pasar solo a soporte. */
 export async function proxy(request: NextRequest) {

@@ -50,6 +50,7 @@ export function LegalPage({
             <a href="/inicio">Inicio</a>
             <a href="/terminos">Términos y condiciones</a>
             <a href="/privacidad">Política de privacidad</a>
+            <a href="/eliminar-cuenta">Eliminar tu cuenta</a>
           </nav>
           <p>© {new Date().getFullYear()} Cerquita · Huancayo, Perú</p>
         </div>
