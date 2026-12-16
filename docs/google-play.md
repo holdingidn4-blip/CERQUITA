@@ -49,14 +49,15 @@ CONFIANZA EN CADA VISITA
 Cerquita es una plataforma intermediaria: conecta clientes con profesionales independientes. Piloto en Huancayo.
 ```
 
-**Gráficos** (generados en `docs/capturas/play/`, revísalos antes de subir):
-- Ícono 512×512: `icono-512.png`.
+**Gráficos** (generados en `docs/capturas/play/`, revísalos antes de subir; rehechos el 16-12 con la marca nueva y el ingreso por correo):
+- Ícono 512×512: `icono-512.png` (mismo dibujo que el ícono de la app). Ícono y gráfico destacado: `node scripts/brand-assets.mjs`.
 - Gráfico destacado 1024×500: `destacado-1024x500.png`.
-- Capturas de teléfono 1080×1920 (8, sin transparencia): `captura-1.png` ingreso · `2` nuevo pedido con catálogo · `3` ofertas · `4` profesional en camino con código · `5` chat · `6` inicio del profesional · `7` cotizar · `8` perfil del profesional. Son de la app exportada con datos de ejemplo; cuando tengamos el teléfono las reemplazamos por capturas del APK real.
+- Capturas de teléfono 1080×1920 (8, sin transparencia): `captura-1.png` ingreso · `2` nuevo pedido con catálogo · `3` ofertas · `4` profesional en camino con código · `5` chat · `6` inicio del profesional · `7` cotizar · `8` perfil del profesional. Salen del e2e con datos de ejemplo (`CAPTURE_DIR=docs/capturas/play pnpm e2e`, base recién reseteada); cuando tengamos el teléfono las reemplazamos por capturas del APK real.
 
 ## 2. Contenido de la app (Play Console → Política → Contenido de la app)
 - **Anuncios:** No contiene anuncios.
 - **Acceso a la app:** "Todas o algunas funciones están restringidas" → instrucciones (en inglés): *Tap "Crear cuenta", choose "Necesito un servicio" (customer) or "Ofrezco mis servicios" (professional), type any email you can read and enter the 6-digit code we send (or use "Continuar con Google"). Professional features unlock after our team approves the profile; we pre-approved the reviewer account below.* Crea tú una cuenta de revisor con un correo del negocio, apruébala como profesional en el panel y pon ese correo en Play Console. **No escribas correos ni códigos en este repositorio.**
+  - **Riesgo (decisión del dueño):** el ingreso es solo con código al correo, y el revisor de Google no puede leer la bandeja del correo del negocio. La parte de cliente la puede probar con su propio correo; la de profesional, no. Opciones: (a) un correo de revisión al que el revisor pueda entrar (por ejemplo, una cuenta de Gmail solo para esto, con la contraseña en Play Console); (b) un acceso de revisión con contraseña en la app (requiere cambio de código y tu aprobación). Recomiendo (a): no cambia la app.
 - **Público objetivo:** solo **18 años o más**. No está dirigida a niños.
 - **Clasificación de contenido (IARC):** categoría *Utilidades, productividad, comunicación u otros*. Violencia, sexo, lenguaje, drogas y apuestas: **No**. ¿Los usuarios pueden interactuar o intercambiar contenido? **Sí** (chat entre cliente y profesional, filtrado). ¿Comparte la ubicación del usuario con otros usuarios? **Sí** (la del profesional con su cliente durante el servicio). ¿Compras digitales? **No**.
 - **App de noticias / salud / préstamos / gobierno:** No.
