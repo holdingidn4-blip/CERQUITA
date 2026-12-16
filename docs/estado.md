@@ -9,7 +9,7 @@ Actualizado: 2026-12-16. Se **reescribe** en cada fase (máx. 100 líneas, sin h
 - **Tanda 3 (en la rama):**
   - Android de borde a borde (obligatorio con `targetSdk` 36): la ventana ya no se achica con el teclado ni deja sitio a la barra del sistema. Un `KeyboardAvoidingView` en la raíz (solo Android) deja los campos sobre el teclado en todas las pantallas; las pestañas suman el margen inferior del sistema (antes un alto fijo lo anulaba y con 3 botones quedaban tapadas) y se esconden con el teclado; ficha de persona y cuestionario respetan el margen. Pasos nuevos en `docs/prueba-telefonos.md` (6b, 6c, 9).
   - Respaldo automático de Android apagado (`allowBackup: false`: la sesión no se copia a la nube). Dependencias al día dentro del SDK 58 según `expo-doctor` (expo 58.1, RN 0.88.2, 23 paquetes) y sin el `expo-constants` duplicado.
-- **Siguiente paso exacto:** el dueño da acceso de escritura a GitHub (esta sesión no puede subir la rama) y aprueba el merge; luego AAB nuevo, capturas del APK real y video del permiso de ubicación (teléfono).
+- **Siguiente paso exacto:** el dueño revisa y aprueba el merge del PR https://github.com/holdingidn4-blip/CERQUITA/pull/1 (publica el panel en Vercel); luego AAB nuevo, prueba en teléfono (`docs/prueba-telefonos.md`) y video del permiso de ubicación.
 
 ## Implementado
 - Monorepo pnpm: app Expo (`apps/mobile`), panel Next.js (`apps/admin`), lógica compartida (`packages/shared`), Supabase (36 migraciones).
