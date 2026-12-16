@@ -33,7 +33,8 @@
         "POST_NOTIFICATIONS",
         "CAMERA",
         "RECORD_AUDIO"
-      ]
+      ],
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "web": {
       "output": "static",
