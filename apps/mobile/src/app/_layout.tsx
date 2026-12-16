@@ -1,7 +1,7 @@
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { Appearance, Platform } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
+import { ErrorScreen } from '@/components/error-screen';
 import { withMonitoring } from '@/lib/monitoring';
 import { listenToNotificationTaps, registerForPush } from '@/lib/notifications';
 // Registra la tarea de ubicación en segundo plano al arrancar (expo-task-manager lo exige).
@@ -17,6 +18,15 @@ import '@/service/tracking';
 import { colors, scheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+/** Si una pantalla falla al dibujarse, Expo Router muestra esto en vez de cerrar la app. */
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  // Si el error ocurrió antes de ocultar el splash, lo ocultamos para que se vea el mensaje.
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+  return <ErrorScreen {...props} />;
+}
 
 function Navigator() {
   const { loading, session } = useAuth();
