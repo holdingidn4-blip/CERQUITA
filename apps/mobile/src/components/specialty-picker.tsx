@@ -68,7 +68,7 @@ export function SpecialtyPicker({
             <Pressable
               key={item.id}
               accessibilityRole={multiple ? 'checkbox' : 'radio'}
-              accessibilityState={multiple ? { checked: on } : { selected: on }}
+              aria-checked={on}
               accessibilityLabel={
                 riskNote && item.requiresReview ? `${item.name}, revisión aparte` : item.name
               }

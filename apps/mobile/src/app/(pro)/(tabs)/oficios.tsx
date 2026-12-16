@@ -307,7 +307,14 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
-  link: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
+  // Toque de 47 px sin cambiar el diseño (margen negativo).
+  link: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 15,
+    color: colors.primary,
+    paddingVertical: 14,
+    marginVertical: -14,
+  },
   card: {
     backgroundColor: colors.surface,
     borderWidth: 1,

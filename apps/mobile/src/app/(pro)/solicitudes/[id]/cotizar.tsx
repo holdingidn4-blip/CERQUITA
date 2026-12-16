@@ -33,6 +33,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackLink } from '@/components/back-link';
 import { Button } from '@/components/button';
 import { CautionBadge } from '@/components/caution-badge';
 import { TempVideo } from '@/components/temp-video';
@@ -203,9 +204,7 @@ export default function Cotizar() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="button" onPress={() => router.back()}>
-          <Text style={styles.back}>‹ Responder pedido</Text>
-        </Pressable>
+        <BackLink label="‹ Responder pedido" role="button" onPress={() => router.back()} />
 
         <View style={styles.card}>
           <View style={styles.row}>
@@ -273,7 +272,7 @@ export default function Cotizar() {
               <Pressable
                 key={cents}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                aria-checked={on}
                 onPress={() => setAmount(String(cents / 100))}
                 style={[styles.chip, on && styles.chipOn]}
               >
@@ -363,7 +362,7 @@ export default function Cotizar() {
                   <Pressable
                     key={minutes}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    aria-checked={on}
                     onPress={() => setEta(minutes)}
                     style={[styles.chip, on && styles.chipOn]}
                   >
@@ -443,7 +442,6 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', padding: 20, gap: 12 },
   content: { padding: 20, gap: 14 },
   flex: { flex: 1 },
-  back: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.lg,

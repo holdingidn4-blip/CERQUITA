@@ -68,7 +68,7 @@ export function ReportBlock({
         <Pressable
           key={r}
           accessibilityRole="radio"
-          accessibilityState={{ selected: reason === r }}
+          aria-checked={reason === r}
           onPress={() => setReason(r)}
           style={[styles.option, reason === r && styles.optionOn]}
         >

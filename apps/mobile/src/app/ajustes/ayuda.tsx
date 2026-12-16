@@ -11,6 +11,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackLink } from '@/components/back-link';
 import { Button } from '@/components/button';
 import { useSettingInt } from '@/lib/settings';
 import { supabase } from '@/lib/supabase';
@@ -66,9 +67,7 @@ export default function Ayuda() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="link" onPress={() => router.back()}>
-          <Text style={styles.back}>‹ Cuenta y privacidad</Text>
-        </Pressable>
+        <BackLink label="‹ Cuenta y privacidad" onPress={() => router.back()} />
         <Text style={styles.title} accessibilityRole="header">
           Ayuda y soporte
         </Text>
@@ -83,7 +82,7 @@ export default function Ayuda() {
               <Pressable
                 key={c}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: c === category }}
+                aria-checked={c === category}
                 onPress={() => setCategory(c)}
                 style={[styles.chip, c === category && styles.chipOn]}
               >
@@ -161,7 +160,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, gap: 12 },
   flex: { flex: 1 },
-  back: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
   secondary: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   card: {
@@ -177,9 +175,9 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
-    paddingHorizontal: 12,
-    height: 36,
-    borderRadius: 18,
+    paddingHorizontal: 14,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1.5,
     borderColor: colors.borderStrong,
     justifyContent: 'center',

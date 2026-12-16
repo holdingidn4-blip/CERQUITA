@@ -10,7 +10,7 @@ export function Stars({ value, onChange }: { value: number; onChange: (n: number
           key={n}
           accessibilityRole="radio"
           accessibilityLabel={`${n} ${n === 1 ? 'estrella' : 'estrellas'}`}
-          accessibilityState={{ selected: value === n }}
+          aria-checked={value === n}
           onPress={() => onChange(n)}
         >
           <Text style={[styles.star, n <= value && styles.on]}>★</Text>

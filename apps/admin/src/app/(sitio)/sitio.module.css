@@ -715,3 +715,101 @@
 .anchor {
   scroll-margin-top: 16px;
 }
+
+/* ───────── Eliminar la cuenta (formulario público) ───────── */
+.legalSteps {
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.legal ul + p,
+.legal ol + p {
+  margin-top: 12px;
+}
+.formCard {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  max-width: 520px;
+}
+.formTitle {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+.formLabel {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+.formInput {
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border-strong);
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+.formInput:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.formCode {
+  letter-spacing: 0.4em;
+  font-size: 22px;
+  text-align: center;
+  max-width: 240px;
+}
+.formButton {
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.formButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.formButton:focus-visible,
+.formLink:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+.formDanger {
+  background: var(--danger);
+  /* Superficie sobre rojo: 6,0:1 en claro y 6,9:1 en oscuro (el blanco no alcanza en oscuro). */
+  color: var(--surface);
+}
+.formLink {
+  justify-self: start;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.formError {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--text);
+  font-size: 15px;
+}
+.formHelp {
+  font-size: 15px;
+  color: var(--text-secondary);
+}

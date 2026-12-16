@@ -269,7 +269,7 @@ export default function Capacitaciones() {
       </ScrollView>
 
       <Modal visible={quiz !== null} animationType="slide" onRequestClose={() => setQuiz(null)}>
-        <SafeAreaView style={styles.safe} edges={['top']}>
+        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.title} accessibilityRole="header">
               {quiz?.training.title}
@@ -288,7 +288,7 @@ export default function Capacitaciones() {
                     <Pressable
                       key={option}
                       accessibilityRole="radio"
-                      accessibilityState={{ selected: on }}
+                      aria-checked={on}
                       onPress={() => setAnswers((prev) => prev.map((v, i) => (i === qi ? oi : v)))}
                       style={[styles.option, on && styles.optionOn]}
                     >

@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackLink } from '@/components/back-link';
 import { Button } from '@/components/button';
 import { supabase } from '@/lib/supabase';
 import { useDebt } from '@/pro/use-debt';
@@ -124,9 +125,7 @@ export default function PagarComision() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="link" onPress={() => router.back()}>
-          <Text style={styles.back}>‹ Mi comisión</Text>
-        </Pressable>
+        <BackLink label="‹ Mi comisión" onPress={() => router.back()} />
         <Text style={styles.title} accessibilityRole="header">
           Pagar comisión
         </Text>
@@ -140,7 +139,7 @@ export default function PagarComision() {
             <Pressable
               key={m}
               accessibilityRole="radio"
-              accessibilityState={{ selected: m === method }}
+              aria-checked={m === method}
               onPress={() => setMethod(m)}
               style={[styles.chip, m === method && styles.chipOn]}
             >
@@ -204,7 +203,6 @@ export default function PagarComision() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, gap: 14 },
-  back: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.primary },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
   secondary: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   label: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.text },

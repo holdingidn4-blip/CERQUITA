@@ -94,7 +94,7 @@ export default function PersonaCrm() {
   const isPro = (p?.trades.length ?? 0) > 0;
 
   return (
-    <SafeAreaView style={adminStyles.safe} edges={['top']}>
+    <SafeAreaView style={adminStyles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={adminStyles.content} keyboardShouldPersistTaps="handled">
         <AdminHeader
           title="Ficha"
@@ -322,7 +322,7 @@ function Composer({ profileId, onSaved }: { profileId: string; onSaved: () => Pr
                 key={p.key}
                 onPress={() => setWhen(p.at)}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
+                aria-checked={on}
                 style={[styles.preset, on && styles.presetOn]}
               >
                 <Text style={[styles.presetText, on && styles.presetTextOn]}>{p.label}</Text>

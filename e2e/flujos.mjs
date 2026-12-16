@@ -5,6 +5,9 @@
 //   pnpm db:reset && pnpm e2e
 //
 // Cada número de prueba pide código una sola vez (el servidor limita a uno cada 60 s).
+//
+// Capturas para Google Play (1080×1920, 8 pantallas con datos de ejemplo):
+//   CAPTURE_DIR=docs/capturas/play pnpm e2e
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -33,12 +36,42 @@ const executablePath = ['/opt/pw-browsers/chromium'].find(
   (p) => process.env.CI !== 'true' && existsSync(p),
 );
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
+const CAPTURE_DIR = process.env.CAPTURE_DIR;
+/**
+ * Captura de la tienda: 360×640 a 3× = 1080×1920 (9:16, lo que acepta Google Play).
+ * `into`: selector que queda arriba (con `offset` px de aire); sin él, la pantalla va al inicio.
+ */
+async function capture(page, n, { into, offset = 24 } = {}) {
+  if (!CAPTURE_DIR) return;
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.waitForTimeout(400);
+  if (into) {
+    await page
+      .locator(into)
+      .first()
+      .evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    // La rueda mueve el contenedor que de verdad hace scroll (en RN web no es la ventana).
+    await page.mouse.move(180, 320);
+    await page.mouse.wheel(0, -offset);
+  } else {
+    await page.evaluate(() =>
+      document.querySelectorAll('*').forEach((el) => {
+        if (el.scrollTop) el.scrollTop = 0;
+      }),
+    );
+  }
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: join(CAPTURE_DIR, `captura-${n}.png`) });
+  await page.setViewportSize(size);
+}
 const jsErrors = [];
 // Huancayo (ciudad del piloto).
 const GEO = { latitude: -12.0651, longitude: -75.2049 };
 const phonePage = async () => {
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 844 },
+    deviceScaleFactor: CAPTURE_DIR ? 3 : 1,
     geolocation: GEO,
     permissions: ['geolocation'],
   });
@@ -141,6 +174,45 @@ try {
     (await (await outsider.request.get(`${ADMIN}/robots.txt`)).text()).includes('Allow: /inicio'),
     'robots.txt indexa solo el sitio público',
   );
+
+  // Google Play: eliminar la cuenta sin instalar la app (página pública con código al correo).
+  await outsider.goto(`${ADMIN}/eliminar-cuenta`, { waitUntil: 'networkidle' });
+  check(
+    outsider.url().endsWith('/eliminar-cuenta') &&
+      (await outsider.isVisible('h1:has-text("Eliminar tu cuenta")')) &&
+      (await outsider.isVisible('h2:has-text("Qué conservamos y por cuánto tiempo")')),
+    'eliminar la cuenta es pública (sin sesión) y explica qué se borra y qué se conserva',
+  );
+  await outsider.fill('[data-testid=borrar-correo]', 'nadie@cerquita.test');
+  await outsider.click('text=Recibir código por correo');
+  await outsider.waitForSelector('[data-testid=borrar-codigo]');
+  check(
+    (await mailCount('nadie@cerquita.test')) === 0,
+    'un correo sin cuenta no recibe código y la página no revela si existe',
+  );
+  const leaver = await phonePage();
+  await mobileLogin(leaver, 'adios@cerquita.test', 'Necesito un servicio');
+  await leaver.waitForURL('**/inicio');
+  const leaverId = sql(`select id from auth.users where email = 'adios@cerquita.test'`);
+  await outsider.click('text=Usar otro correo');
+  await outsider.fill('[data-testid=borrar-correo]', 'adios@cerquita.test');
+  const leaverMails = await mailCount('adios@cerquita.test');
+  await outsider.click('text=Recibir código por correo');
+  await outsider.fill(
+    '[data-testid=borrar-codigo]',
+    await emailCode('adios@cerquita.test', leaverMails),
+  );
+  await outsider.click('button:has-text("Continuar")');
+  await outsider.click('[data-testid=borrar-confirmar]');
+  await outsider.waitForSelector('[data-testid=borrar-listo]');
+  check(
+    sql(
+      `select (p.deleted_at is not null)::text || '|' || coalesce(u.email, '') || '|' || (select count(*) from auth.sessions s where s.user_id = p.id)::text from public.profiles p join auth.users u on u.id = p.id where p.id = '${leaverId}'`,
+    ) === 'true||0',
+    'elimina la cuenta desde la web: perfil anonimizado, sin correo y sin sesiones',
+  );
+  await leaver.context().close();
+
   await adminLogin(outsider, '900 000 002');
   await outsider.waitForURL('**/no-autorizado');
   ok('profesional sin rol de soporte → /no-autorizado');
@@ -172,6 +244,7 @@ try {
   const client = await phonePage();
   await client.goto(`${MOBILE}/`, { waitUntil: 'networkidle' });
   await client.waitForSelector('[data-testid=email]');
+  await capture(client, 1);
   check(client.url().endsWith('/ingreso'), 'app sin sesión → /ingreso');
   await client.fill('[data-testid=email]', 'carla@gmail');
   check(
@@ -499,6 +572,7 @@ try {
   );
   await client.fill('[aria-label="Buscar trabajo"]', 'gotea');
   await client.click('[role=radio]:has-text("Fugas de agua")');
+  await capture(client, 2);
   await uploadPhoto(client, 'Agregar foto', 'trabajo1.jpg');
   await client.waitForSelector('[aria-label="Foto del pedido"]');
   await client.fill('input[autocomplete=street-address]', 'Jr. Los Pinos 245');
@@ -553,6 +627,7 @@ try {
   await pro.click('[aria-label="En línea"]');
   await pro.waitForSelector('text=Se filtra agua debajo del lavadero de la cocina');
   ok('el pro se pone en línea y ve el pedido cercano');
+  await capture(pro, 6);
   check(
     (await pro.locator('[data-testid=trabajo-solicitud]').first().innerText()) === 'Fugas de agua',
     'la solicitud dice qué trabajo eligió el cliente',
@@ -572,6 +647,7 @@ try {
     'text=Si no llegas a tiempo, el cliente puede elegir a otro profesional.',
   );
   ok('el pro indica en cuánto llega (30 min)');
+  await capture(pro, 7, { into: 'text=Total para el cliente', offset: 150 });
   await pro.fill('[aria-labelledby=msg-label]', 'Llevo los repuestos.');
   await pro.click('text=Enviar cotización');
   await pro.waitForURL('**/solicitudes');
@@ -585,6 +661,7 @@ try {
   // ─────────────── Fase 5 · El cliente compara y acepta ───────────────
   await client.waitForSelector('text=2 gasfiteros respondieron', { timeout: 15000 });
   ok('el cliente ve las ofertas sin recargar');
+  await capture(client, 3, { into: '[data-testid=oferta]', offset: 24 });
   check(await client.isVisible('text=Tu precio'), 'marca la oferta con su precio');
   check(await client.isVisible('text=Contraoferta'), 'y la contraoferta');
   check(await client.isVisible('text=“Llevo los repuestos.”'), 'con el mensaje del pro');
@@ -603,6 +680,7 @@ try {
   await client.click('[data-testid=oferta]:has-text("Luis Q.") >> text=Ver perfil');
   await client.waitForSelector('text=Identidad verificada');
   check(await client.isVisible('text=Luis Quispe'), 'abre el perfil del profesional');
+  await capture(client, 8);
   check(
     await client.isVisible('[data-testid=nivel] >> text=/Nivel: (Nuevo|Verificado)/'),
     'el perfil muestra el nivel del profesional',
@@ -683,6 +761,7 @@ try {
     (await client.locator('text=/Llega en \\d+ min/ >> visible=true').count()) > 0,
     'y la posición en vivo con tiempo de llegada',
   );
+  await capture(client, 4);
 
   await client.click('text=Mensaje');
   await client.waitForURL('**/chat/**');
@@ -702,6 +781,7 @@ try {
   await pro.click('[aria-label="Enviar"]');
   await client.waitForSelector('text=Llego en 5 minutos', { timeout: 15000 });
   ok('chat entre cliente y profesional en vivo');
+  await capture(client, 5);
   await pro.goBack();
   await client.goBack();
 

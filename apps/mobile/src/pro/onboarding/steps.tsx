@@ -167,7 +167,8 @@ export function StepOficios({ v }: { v: V }) {
           <View key={trade.id} style={[styles.tradeCard, pt && styles.tradeCardOn]}>
             <Pressable
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: pt !== undefined, disabled: locked }}
+              aria-checked={pt !== undefined}
+              accessibilityState={{ disabled: locked }}
               accessibilityLabel={trade.pro_name}
               disabled={locked}
               onPress={() => v.toggleTrade(trade.id)}
@@ -541,7 +542,7 @@ export function StepZona({ v }: { v: V }) {
           <Pressable
             key={km}
             accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
+            aria-checked={on}
             onPress={() => v.setRadius(km * 1000)}
             style={[styles.radiusOption, on && styles.radiusOn]}
           >
